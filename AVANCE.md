@@ -20,9 +20,9 @@
 
 | | Bytes | Nota |
 |---|---|---|
-| QR | 12.149 / 2.953 | Juego completo, sin achicar ni comprimir (se hace en la tarea 8) |
-| Juego | 12.114 | La tabla y su interfaz pesaron ~3.100 (estimado 700): es lo que más hay que achicar |
-| Lector | 339 | 1 versión oficial (la provisoria); estimado 340 |
+| QR | 22.617 / 23.644 bits (96 % de un v40-L) | Link de 3.941 caracteres (máximo 4.096) |
+| Juego | ~4.700 B minificado | Comprimido y en alfanumérico: paquete de 3.906 caracteres |
+| Lector | 393 B | 1 versión oficial (2 huellas) |
 
 ## Hecho
 
@@ -123,11 +123,15 @@
   chico y lento, sin reloj, 16 globos al azar sobre la isla, solo el contador "n/16".
 - Defectos visibles conocidos: sin niebla, el horizonte es una línea dura; con una sola luz, el
   agua muestra vetas del fondo del mar que convergen al horizonte.
-- Falta: probar el QR real en el iPhone; `--oficial` (sacar la versión provisoria del lector);
-  deploy; README.
+- Después (decidido por el autor): 8 globos, sin audio, avión sin límites que se endereza solo
+  (con mando fuerte, toneles y loops). **QR: 96 % de un v40-L, link de 3.941 caracteres.**
+- La pantalla en blanco al escanear se debía al largo: la cámara del iPhone corta los links de
+  más de 4.096 caracteres. Ahora es regla del build.
+- Versión oficial publicada en `sitio/index.html` (393 B, 2 huellas; se sacó la provisoria, que
+  nunca viajó en un QR). `qr.png` en la raíz es el QR real.
 
 ## Próximo paso
 
-Mergear el PR de `feat/tabla` (tarea 7). Después, la tarea 8: achicar (estilo js13k) y comprimir con
-`DecompressionStream` hasta que el QR quepa en 2.953 B, sin cambiar cómo se siente (probar en el iPhone).
-Antes, preguntar al autor por los cambios pendientes que mencionó en la tarea 3.
+Mergear el PR de `perf/achicar` (tarea 8). Con el merge, Cloudflare publica el lector nuevo:
+escanear `qr.png` (el QR real) con el iPhone para confirmarlo. Después, la tarea 9: el README en
+español y en inglés, con las dos cifras, el lector completo y el homenaje.
