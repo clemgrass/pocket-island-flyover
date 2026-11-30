@@ -1,0 +1,7 @@
+// Cloudflare Workers: solo archivos estáticos, sin script. Publica sitio/ (el lector).
+// El nombre tiene que coincidir con el del Worker en el panel de Cloudflare.
+{
+  "name": "pif",
+  "compatibility_date": "2026-11-30",
+  "assets": { "directory": "./sitio" }
+}

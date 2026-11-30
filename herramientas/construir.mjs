@@ -1,15 +1,22 @@
 // Construye el juego y mide las dos cifras: los bytes del QR y los del lector.
 // Falla (código 1) si el código rompe una regla, si el QR pasa el techo o si no se lee de vuelta.
-// Uso: npm run construir [-- --techo=N]   (--techo solo sirve para probar que falla)
+// Uso: npm run construir [-- --oficial] [--sitio=https://.../] [--techo=N]
+//   --oficial   agrega la huella del juego actual al lector publicado (sitio/index.html)
+//   --sitio     otro sitio para el link y el QR, por ejemplo el de Tailscale para el celular
+//   --techo     solo sirve para probar que falla
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { minify } from 'terser';
 import { revisarCodigo, unirFuentes, armarLink, revisarTecho } from './reglas.mjs';
+import { huella, armarLector, huellasDe } from './huella.mjs';
 
 const ruta = (p) => new URL('../' + p, import.meta.url);
 const fmt = (n) => n.toLocaleString('es-CL');
+const opcion = (nombre) => process.argv.find((a) => a.startsWith(`--${nombre}=`))?.split('=').slice(1).join('=');
 const cfg = JSON.parse(readFileSync(ruta('presupuesto.json'), 'utf8'));
-const techo = Number(process.argv.find((a) => a.startsWith('--techo='))?.slice(8) ?? cfg.techo);
+const techo = Number(opcion('techo') ?? cfg.techo);
+const sitio = opcion('sitio') ?? cfg.sitio;
+const oficial = process.argv.includes('--oficial');
 const errores = [];
 
 // ascii_only: terser escribe las tildes de los textos como \xNN, así el código queda ASCII.
@@ -50,7 +57,7 @@ const malas = revisarCodigo(juego);
 if (malas.length) errores.push(...malas.slice(0, 5).map((m) => 'regla: ' + m));
 
 // 4. El link y el techo.
-const link = armarLink(cfg.sitio, juego);
+const link = armarLink(sitio, juego);
 const bytesQR = Buffer.byteLength(link);
 writeFileSync(ruta('dist/link.txt'), link);
 const pasado = revisarTecho(link, techo);
@@ -68,10 +75,27 @@ if (bytesQR <= 2953) {
   qr = `v${(filas - 17) / 4}-L, leído de vuelta: ${leido === link ? 'idéntico' : 'DISTINTO'}`;
 }
 
-// 6. Las dos cifras.
-const lector = existsSync(ruta('sitio/index.html')) ? `${fmt(readFileSync(ruta('sitio/index.html')).length)} B` : 'pendiente (tarea 1)';
+// 6. El lector de desarrollo (dist/index.html): las versiones oficiales más la actual.
+const publicado = ruta('sitio/index.html');
+const oficiales = existsSync(publicado) ? huellasDe(readFileSync(publicado, 'utf8')) : [];
+const actual = huella(juego);
+writeFileSync(ruta('dist/index.html'), armarLector([...oficiales, actual]));
+
+// 7. Con --oficial, la versión actual entra al lector publicado. Nunca si algo falló.
+if (oficial && !errores.length && !oficiales.includes(actual)) {
+  mkdirSync(ruta('sitio'), { recursive: true });
+  writeFileSync(publicado, armarLector([...oficiales, actual]));
+  oficiales.push(actual);
+}
+
+// 8. Las dos cifras.
+const lector = existsSync(publicado)
+  ? `${fmt(readFileSync(publicado).length)} B  (${oficiales.length} ${oficiales.length === 1 ? 'versión oficial' : 'versiones oficiales'})`
+  : 'aún no publicado (usa --oficial)';
 console.log(`\nQR      ${fmt(bytesQR)} / ${fmt(techo)} B  (${Math.round((bytesQR / techo) * 100)} %)  ${qr}`);
 console.log(`Lector  ${lector}`);
+console.log(`Juego   ${actual}  ${oficiales.includes(actual) ? 'oficial' : 'no oficial: solo corre en dist/'}`);
+if (sitio !== cfg.sitio) console.log(`Ojo: el link usa ${sitio}, no el sitio real.`);
 
 if (errores.length) {
   console.error('\nFALLA:\n  ' + errores.join('\n  '));
