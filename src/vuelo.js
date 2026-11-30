@@ -30,9 +30,11 @@ let volar = (dt) => {
   ALABEO += (giro * 0.9 - ALABEO) * Math.min(1, dt * 3 * rapidez ** 0.5);
   CABECEO += (-picada * 0.7 - CABECEO) * Math.min(1, dt * 2 * rapidez ** 0.5);
   RUMBO += ALABEO * rapidez ** 0.7 * dt;
-  // En picada acelera (hasta casi 3 veces), subiendo frena poco (hasta ~3/4), y siempre vuelve
-  // de a poco a la velocidad de crucero.
-  V = Math.max(0.035, Math.min(0.15, V + (-Math.sin(CABECEO) * (CABECEO < 0 ? 0.08 : 0.01) + (CRUCERO - V) * 0.6) * dt));
+  // La velocidad se conserva, como en un delfín: la picada acelera (hasta 3,2 veces el crucero),
+  // y esa velocidad dura varios segundos (sobre el crucero se pierde lento, 0,12 por segundo de
+  // la diferencia). Al subir, el impulso se gasta en altura. Bajo el crucero, el motor recupera
+  // rápido (0,8). Así cruzar la isla bajando y subiendo en olas es mucho más rápido que en recta.
+  V = Math.max(0.035, Math.min(0.16, V + (-Math.sin(CABECEO) * (CABECEO < 0 ? 0.08 : 0.04) + (CRUCERO - V) * (V > CRUCERO ? 0.12 : 0.8)) * dt));
   RECORRIDO += V * dt;
   X += Math.sin(RUMBO) * Math.cos(CABECEO) * V * dt;
   Y += Math.sin(CABECEO) * V * dt;
