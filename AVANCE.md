@@ -3,7 +3,7 @@
 ## Tareas hasta la primera versión
 
 - [x] **Techo.** 2.953 bytes (v40-L); QR de 5 cm o más en el CV. Juego crudo en el `#`.
-- [ ] **0. El piso.** AGENTS.md, presupuesto, `npm run construir`, repo y PR. *(en curso)*
+- [x] **0. El piso.** AGENTS.md, presupuesto, `npm run construir`, repo y PR #1.
 - [ ] **1. El lector.** Ejecutar el `#`, huella vía CSP, sin red, probado en Safari del iPhone. Termina con el deploy en Cloudflare (Workers) y el prefijo real en `presupuesto.json`.
 - [ ] **2. La isla.** Semilla al azar, terreno y dibujo en WebGL (plan B: voxel space).
 - [ ] **3. El vuelo.** Física, picada, cámara, WASD e inclinación, probado en el iPhone.
@@ -34,4 +34,7 @@
 
 ## Próximo paso
 
-El autor instala terser (`npm install --save-dev --save-exact terser@5.51.4`). Luego: correr `npm run construir`, mostrar evidencia, crear el repo en GitHub y el PR de `chore/piso`.
+El autor mergea el PR #1 (https://github.com/clemgrass/pocket-island-flyover/pull/1).
+Luego la tarea 1, el lector, en la rama `feat/lector`: anotar su peso estimado; con TDD, la huella
+y la CSP; el lector en `sitio/index.html`; los pasos 6 y 7 de `construir` (lector de desarrollo
+y `--oficial`); y probar en Safari del iPhone que la CSP bloquea un juego alterado.
