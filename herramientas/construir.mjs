@@ -3,6 +3,7 @@
 // Uso: npm run construir [-- --oficial] [--sitio=https://.../] [--techo=N]
 //   --oficial   agrega la huella del juego actual al lector publicado (sitio/index.html)
 //   --sitio     otro sitio para el link y el QR, por ejemplo el de Tailscale para el celular
+//   --dev       además arma dist/link-dev.txt con herramientas/dev/ (contador de fps); no cuenta en el peso
 //   --techo     solo sirve para probar que falla
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -17,6 +18,7 @@ const cfg = JSON.parse(readFileSync(ruta('presupuesto.json'), 'utf8'));
 const techo = Number(opcion('techo') ?? cfg.techo);
 const sitio = opcion('sitio') ?? cfg.sitio;
 const oficial = process.argv.includes('--oficial');
+const dev = process.argv.includes('--dev');
 const errores = [];
 
 // ascii_only: terser escribe las tildes de los textos como \xNN, así el código queda ASCII.
@@ -79,7 +81,19 @@ if (bytesQR <= 2953) {
 const publicado = ruta('sitio/index.html');
 const oficiales = existsSync(publicado) ? huellasDe(readFileSync(publicado, 'utf8')) : [];
 const actual = huella(juego);
-writeFileSync(ruta('dist/index.html'), armarLector([...oficiales, actual]));
+const locales = [...oficiales, actual];
+if (dev) {
+  const extra = readFileSync(ruta('herramientas/dev/fps.js'), 'utf8');
+  const juegoDev = (await minify(unirFuentes([...fuentes, extra]), OPCIONES)).code;
+  const linkDev = armarLink(sitio, juegoDev);
+  writeFileSync(ruta('dist/link-dev.txt'), linkDev);
+  locales.push(huella(juegoDev));
+  // El link con fps no cabe en un QR: el celular escanea dist/qr-dev.png, que abre esta página puente.
+  const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  writeFileSync(ruta('dist/dev.html'), `<!doctype html><meta name=viewport content="width=device-width"><style>a{display:block;font:24px system-ui;margin:24px}</style><a href="${attr(linkDev)}">Con fps</a><a href="${attr(link)}">Sin fps (lo que va en el QR)</a>`);
+  execFileSync('qrencode', ['-l', 'L', '-m', '4', '-s', '8', '-o', 'dist/qr-dev.png'], { input: sitio + 'dev.html', cwd: ruta('.') });
+}
+writeFileSync(ruta('dist/index.html'), armarLector(locales));
 
 // 7. Con --oficial, la versión actual entra al lector publicado. Nunca si algo falló.
 if (oficial && !errores.length && !oficiales.includes(actual)) {

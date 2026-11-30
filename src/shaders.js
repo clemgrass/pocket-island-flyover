@@ -1,0 +1,49 @@
+// Los shaders. Se escriben legibles y el build los minifica (glsl`...`).
+// Nombres de una letra porque viajan tal cual en el QR.
+
+// Vértices. p: posición; n: normal; c: cámara (xyz) y ancho/alto (w); a: rumbo, cabeceo, alabeo y zoom.
+const VERTICES = glsl`
+  attribute vec3 p, n;
+  uniform vec4 c, a;
+  varying vec3 P, N, V;
+  // giro de un ángulo en un plano: q.xz *= R(rumbo)
+  mat2 R(float t) { return mat2(cos(t), -sin(t), sin(t), cos(t)); }
+  void main() {
+    P = p;
+    N = n;
+    // el agua es plana: lo que está bajo cero se dibuja a nivel del mar
+    vec3 q = vec3(p.x, max(p.y, 0.), p.z) - c.xyz;
+    V = -q;
+    // rumbo, cabeceo y alabeo: el horizonte gira con el avión
+    q.xz *= R(a.x);
+    q.yz *= R(a.y);
+    q.xy *= R(a.z);
+    // perspectiva sin plano lejano: la niebla se encarga de la distancia
+    gl_Position = vec4(q.x * a.w / c.w, q.y * a.w, q.z - .004, q.z);
+  }`;
+
+// Fragmentos. g: color del pasto (sale de la semilla); t: tiempo, para el brillo del agua.
+// l: dirección del sol, ya normalizada.
+const FRAGMENTOS = glsl`
+  precision mediump float;
+  varying vec3 P, N, V;
+  uniform vec3 g;
+  uniform float t;
+  void main() {
+    vec3 l = vec3(.6, .72, .36), C;
+    float h = P.y;
+    if (h < 0.) {
+      // agua: turquesa en la orilla, azul en lo hondo, y el sol brillando en las olas
+      vec3 o = normalize(vec3(sin(P.x * 90. + t) * .06, 1, sin(P.z * 70. + t * 1.3) * .06));
+      C = mix(vec3(.1, .6, .6), vec3(0, .2, .4), min(-h * 20., 1.))
+        + pow(max(dot(reflect(-l, o), normalize(V)), 0.), 60.);
+    } else {
+      // arena, pasto, roca en las pendientes y lo alto, nieve en las cumbres
+      C = mix(vec3(.9, .8, .5), g, smoothstep(.004, .015, h));
+      C = mix(C, vec3(.45, .4, .35), min(smoothstep(.8, .6, N.y) + smoothstep(.16, .24, h), 1.));
+      C = mix(C, vec3(1), smoothstep(.26, .3, h));
+      C *= .35 + .75 * max(dot(N, l), 0.);
+    }
+    // niebla: lo lejano se funde con el cielo
+    gl_FragColor = vec4(mix(C, vec3(.6, .8, 1), smoothstep(.5, 2.5, length(V))), 1);
+  }`;

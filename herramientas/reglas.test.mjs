@@ -1,6 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { revisarCodigo, unirFuentes, armarLink, revisarTecho } from './reglas.mjs';
+import { revisarCodigo, unirFuentes, armarLink, revisarTecho, minificarGLSL } from './reglas.mjs';
+
+test('minificarGLSL quita comentarios y espacios que sobran', () => {
+  const g = `
+    // la cámara
+    uniform vec3 c, a;   // posición y ángulos
+    void main() {
+      gl_Position = vec4(c * 2.0 + a, 1.0);
+    }`;
+  assert.equal(minificarGLSL(g), 'uniform vec3 c,a;void main(){gl_Position=vec4(c*2.0+a,1.0);}');
+});
+
+test('minificarGLSL deja un espacio entre palabras', () => {
+  assert.equal(minificarGLSL('precision  mediump\n float ;'), 'precision mediump float;');
+});
+
+test('unirFuentes minifica los glsl`...` y los deja como texto normal', () => {
+  assert.equal(unirFuentes(['const v = glsl`void main() { }`;']), 'const v = `void main(){}`;');
+});
 
 test('código limpio: sin errores', () => {
   assert.deepEqual(revisarCodigo('a=b%x;d="x y"<1&&`q`'), []);

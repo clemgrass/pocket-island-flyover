@@ -20,6 +20,7 @@ Pocket Island Flyover: juego web 3D que cabe entero en un QR. El concepto está 
 - Todo el juego viaja en el QR, incluido cualquier descompresor. El lector (`sitio/index.html`) solo deshace los escapes de la URL y crea el script; la CSP verifica la huella. Nunca descomprime ni aporta nada al juego.
 - Siempre dos cifras: bytes del QR y bytes del lector. `npm run construir` las mide y falla si el QR pasa el techo.
 - Antes de escribir una parte, anota su peso estimado en `presupuesto.json`; después, el medido. Si se pasa, avisa antes de seguir. Si no cabe, se corta en el orden de `CONCEPTO.md`.
+- **Todo estimado se multiplica por 1,5** antes de anotarlo: mejor estimar hacia arriba. En la isla los estimados salieron 2 a 3 veces bajo lo medido. Si se puede, mide un prototipo mínimo antes de estimar.
 - El juego no tiene dependencias. Las herramientas de build no cuentan en el peso.
 - El código del juego es ASCII imprimible: sin `#`, sin saltos de línea, y nunca `%` seguido de un hexadecimal o de `u`. Las tildes las escapa terser (`ascii_only`). `construir` lo revisa.
 - Link del QR: `https://<sitio>/#<juego>`. Link del desafío: `https://<sitio>/#<juego>#<semilla><récords>`. Semilla y récords de 6 caracteres base64url cada uno; máximo 5 récords.
