@@ -1,14 +1,14 @@
 import { altura, azar, limitar } from './terreno.js';
 
-// Los globos forman un camino que se ve entero desde la partida (arriba y lejos) y se recorre
-// en picada, a máxima velocidad: parte cerca del avión y baja de a poco hasta cerca del suelo.
-// Cada tramo gira un poco al azar (nunca más de 1,1 rad: se toma rápido) y se curva hacia el
-// centro si se aleja. Nunca queda dentro de un cerro: si el terreno sube, el globo también.
-export let ubicarGlobos = (s, x, y, z) => {
+// Un camino de n globos que parte desde (x, y, z) mirando al centro y se recorre en picada, a
+// máxima velocidad: baja de a poco hasta cerca del suelo. Cada tramo gira un poco al azar (nunca
+// más de 1,1 rad: se toma rápido) y se curva hacia el centro si se aleja. Nunca queda dentro de
+// un cerro: si el terreno sube, el globo también. k separa el azar de cada camino.
+let camino = (s, k, n, x, y, z) => {
   let globos = [], rumbo = Math.atan2(-x, -z);
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < n; i++) {
     let d = Math.atan2(-x, -z) - rumbo;
-    rumbo += limitar((azar(i, 1, s) - 0.5) * 1.2 + Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, Math.hypot(x, z)) * 0.6, 1.1);
+    rumbo += limitar((azar(i, k, s) - 0.5) * 1.2 + Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, Math.hypot(x, z)) * 0.6, 1.1);
     let paso = i ? 0.28 : 0.4;
     x += Math.sin(rumbo) * paso;
     z += Math.cos(rumbo) * paso;
@@ -16,9 +16,27 @@ export let ubicarGlobos = (s, x, y, z) => {
     let suelo = 0;
     for (let a = 0; a < 6.3; a += 0.5) for (let r = 0; r < 0.035; r += 0.01) suelo = Math.max(suelo, altura(x + r * Math.cos(a), z + r * Math.sin(a), s));
     // baja una parte de lo que falta para llegar a 0,05 (entre 0,6 y 1,4 de la parte pareja)
-    y = Math.max(y - ((y - 0.05) / (8 - i)) * (0.6 + azar(i, 2, s) * 0.8), suelo + 0.02);
+    y = Math.max(y - ((y - 0.05) / (n - i)) * (0.6 + azar(i, k + 1, s) * 0.8), suelo + 0.02);
     globos.push([x, y, z]);
   }
+  return globos;
+};
+
+// 16 globos. El camino principal (8) parte desde el avión y se ve entero desde la partida: es
+// el buen comienzo. Después, dos grupos de 4 con la misma lógica, a los lados de la isla, lejos
+// entre sí: el orden óptimo para reventarlos todos lo descubre cada uno. Si un grupo queda muy
+// cerca de otro globo, se prueba otro lugar.
+export let ubicarGlobos = (s, x, y, z) => {
+  let globos = camino(s, 1, 8, x, y, z);
+  for (let lado of [1, -1])
+    for (let k = 3; ; k += 2) {
+      let a = lado * (1.57 + azar(k, 9, s) - 0.5);
+      let grupo = camino(s, k, 4, Math.sin(a) * 1.15, 0.35 + azar(k, 8, s) * 0.25, Math.cos(a) * 1.15);
+      if (k > 99 || grupo.every((p) => globos.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) >= 0.1))) {
+        globos.push(...grupo);
+        break;
+      }
+    }
   return globos;
 };
 
