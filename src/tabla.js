@@ -40,46 +40,56 @@ export let anotar = (tabla, letras, centesimas) =>
 // La tabla en líneas: "1. CLE 1:23.45".
 let lineas = () => TABLA.map(([l, c], i) => i + 1 + '. ' + l + ' ' + formatear(c / 100)).join('\n');
 
+// Un elemento dentro de otro, con su estilo.
+let elemento = (padre, tipo, estilo) => {
+  let e = document.createElement(tipo);
+  e.style.cssText = estilo;
+  padre.append(e);
+  return e;
+};
 let boton = (padre, texto, accion) => {
-  let b = document.createElement('button');
+  let b = elemento(padre, 'button', 'font:inherit;color:white;background:rgba(255,255,255,.18);border:0;border-radius:2vmin;padding:1vmin 3vmin;margin:1vmin');
   b.textContent = texto;
-  b.style.font = 'inherit';
   b.onclick = accion;
-  padre.append(b);
   return b;
 };
 
-// Al terminar: el jugador se anota con tres letras al estilo arcade (▲ ▼, sin abrir el teclado
-// del celular; en el PC también se pueden escribir, con Enter al final) y recibe el link del
-// desafío: el mismo juego, la semilla y la tabla. Después se sigue volando.
+// Al terminar, una tarjeta al centro: el tiempo, tres letras al estilo arcade (sin abrir el
+// teclado del celular) y "Listo"; después la tabla y el link del desafío (el mismo juego, la
+// semilla y la tabla). Mientras está abierta, el avión vuela solo. En el teléfono se toca;
+// en el PC, A y D eligen la opción, W y S cambian la letra y Enter aprieta.
 let pedirNombre = (centesimas) => {
-  let letras = [0, 0, 0], pos = 0, filas = [], panel = document.createElement('div');
-  panel.style.cssText = 'position:absolute;bottom:5%;width:100%;display:flex;justify-content:center;align-items:center;gap:3vmin;font:6vmin system-ui;color:white;text-shadow:0 0 1vmin rgba(0,0,0,.6);text-align:center;white-space:pre-line';
-  CAJA.append(panel);
-  let ver = () => filas.map((f, i) => (f.textContent = String.fromCharCode(65 + letras[i])));
-  letras.map((_, i) => {
-    let columna = document.createElement('div');
-    columna.style.cssText = 'display:flex;flex-direction:column';
-    boton(columna, '▲', () => ver((letras[i] = letras[i] > 24 ? 0 : letras[i] + 1)));
-    columna.append((filas[i] = document.createElement('b')));
-    boton(columna, '▼', () => ver((letras[i] = letras[i] < 1 ? 25 : letras[i] - 1)));
-    panel.append(columna);
-  });
-  ver();
+  AUTOMATICO = 1;
+  let letras = [0, 0, 0], filas = [], sel = 0, opciones;
+  let tarjeta = elemento(CAJA, 'div', 'position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;max-width:80%;padding:3vmin 6vmin;border-radius:3vmin;background:rgba(0,0,0,.5);color:white;font:5vmin system-ui;text-align:center;white-space:pre-line');
+  let texto = (t, estilo) => (elemento(tarjeta, 'div', estilo).textContent = t);
+  let titulo = () => texto('¡' + GLOBOS.length + ' globos en ' + formatear(centesimas / 100) + '!', 'font-size:7vmin;font-weight:bold;margin-bottom:2vmin');
+  let marcar = () => opciones.map((o, i) => (o.style.outline = i == sel && !TACTIL ? '.6vmin solid white' : ''));
+  let cambiar = (i, d) => {
+    letras[i] += d;
+    letras[i] = letras[i] < 0 ? 25 : letras[i] > 25 ? 0 : letras[i];
+    filas[i].textContent = String.fromCharCode(65 + letras[i]);
+  };
   let teclado = (e) => {
-    if (/^[a-z]$/i.test(e.key)) ver((letras[pos] = e.key.toUpperCase().charCodeAt() - 65), (pos = Math.min(pos + 1, 2)));
-    if (e.key == 'Enter') listo();
+    let k = e.code, letra = opciones.length > 2 && sel < 3;
+    if (k == 'KeyA') sel = Math.max(0, sel - 1);
+    if (k == 'KeyD') sel = Math.min(opciones.length - 1, sel + 1);
+    if (letra && (k == 'KeyW' || k == 'KeyS')) cambiar(sel, k == 'KeyW' ? 1 : -1);
+    if (k == 'Enter') letra ? sel++ : opciones[sel].click(); // en una letra, Enter pasa a la siguiente
+    marcar();
   };
   addEventListener('keydown', teclado);
+
   let listo = () => {
-    removeEventListener('keydown', teclado);
-    TABLA = anotar(TABLA, filas.map((f) => f.textContent).join(''), centesimas);
+    TABLA = anotar(TABLA, letras.map((l) => String.fromCharCode(65 + l)).join(''), centesimas);
     // El juego tal como llegó (también si una app escapó el # como %23) y los datos nuevos.
     // # y % van como \x23 y \x25 en expresiones regulares: el código del juego no puede llevarlos.
     let [base, juego] = location.href.split(/\x23|\x2523/i), link = base + location.hash[0] + juego + location.hash[0] + codificar(SEMILLA, TABLA);
-    panel.style.flexDirection = 'column';
-    panel.textContent = lineas() + '\nComparte este link: quien lo abra vuela tu isla y ve tu tiempo';
-    let compartir = boton(panel, 'Compartir', async () => {
+    tarjeta.textContent = '';
+    titulo();
+    texto(lineas(), 'font-size:5vmin;line-height:1.4');
+    texto('Comparte este link: quien lo abra vuela tu isla y ve tu tiempo', 'font-size:3.5vmin;margin:2vmin 0;opacity:.85');
+    let compartir = boton(tarjeta, 'Compartir', async () => {
       try {
         await navigator.share({ url: link }); // el menú de compartir del teléfono
       } catch {
@@ -87,7 +97,26 @@ let pedirNombre = (centesimas) => {
         compartir.textContent = 'Link copiado';
       }
     });
-    boton(panel, 'Seguir volando', () => panel.remove());
+    opciones = [compartir, boton(tarjeta, 'Seguir volando', () => {
+      removeEventListener('keydown', teclado);
+      tarjeta.remove();
+      AUTOMATICO = 0;
+    })];
+    sel = 0;
+    marcar();
   };
-  boton(panel, 'Listo', listo);
+
+  // Primera vista: el tiempo y las tres letras, cada una con ▲ y ▼.
+  titulo();
+  texto('Tu nombre', '');
+  let fila = elemento(tarjeta, 'div', 'display:flex;justify-content:center;gap:2vmin;margin:1vmin 0');
+  letras.map((_, i) => {
+    let columna = elemento(fila, 'div', 'display:flex;flex-direction:column;align-items:center;border-radius:2vmin');
+    boton(columna, '▲', () => cambiar(i, 1));
+    filas[i] = elemento(columna, 'b', 'font-size:10vmin');
+    boton(columna, '▼', () => cambiar(i, -1));
+    cambiar(i, 0);
+  });
+  opciones = [...fila.children, boton(tarjeta, 'Listo', listo)];
+  marcar();
 };

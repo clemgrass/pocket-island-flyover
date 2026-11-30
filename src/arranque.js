@@ -38,7 +38,7 @@ let DESAFIO = decodificar(unescape(location.hash).split(/\x23/)[2] || '');
 let SEMILLA = DESAFIO ? DESAFIO.semilla : semillaAlAzar();
 let TABLA = DESAFIO ? DESAFIO.tabla : [];
 onhashchange = () => location.reload();
-if (TABLA[0]) AVISO.textContent = 'Tiempo a ganar: ' + formatear(TABLA[0][1] / 100) + '\n' + lineas() + '\n\n' + AVISO.textContent;
+if (TABLA[0]) INDICACION.textContent = '\nTiempo a ganar: ' + formatear(TABLA[0][1] / 100) + '\n' + lineas() + '\n\n' + INDICACION.textContent;
 let MALLA = malla(160, SEMILLA);
 let GLOBOS = ubicarGlobos(SEMILLA, X, Y, Z); // el camino parte desde donde parte el avión
 let ISLA = gl.createBuffer(), MOVIL = gl.createBuffer();

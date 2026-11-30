@@ -18,9 +18,14 @@ requestAnimationFrame(fpsContar);
 // En el navegador automatizado de las capturas (Chromium headless) despega solo, sin el aviso.
 // Con una ventana de 1001 de ancho, además revienta todos los globos a los 2 s (para ver el final).
 // Con 1002, no despega solo (para leer el aviso del inicio).
+// Para las pruebas automáticas: revienta todos los globos (window.reventarTodos()).
+window.reventarTodos = () => GLOBOS.map((g) => (g[3] = 1));
 if (/Headless/.test(navigator.userAgent) && innerWidth != 1002) {
   AVISO.onclick();
-  if (innerWidth == 1001) setTimeout(() => GLOBOS.map((g) => (g[3] = 1)), 2e3);
+  if (innerWidth == 1001) setTimeout(reventarTodos, 2e3);
 }
-// Tecla P: revienta todos los globos, para probar el final sin jugar la partida entera.
-addEventListener('keydown', (e) => e.code == 'KeyP' && GLOBOS.map((g) => (g[3] = 1)));
+// Queda 1 globo (el primero que queda del camino principal), para probar el final de verdad:
+// en el PC con la tecla P; en el teléfono, con el link ?uno de la página puente (dev.html).
+let dejarUno = () => GLOBOS.map((g, i) => i && (g[3] = 1));
+addEventListener('keydown', (e) => e.code == 'KeyP' && dejarUno());
+if (location.search == '?uno') dejarUno();

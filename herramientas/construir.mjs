@@ -90,7 +90,8 @@ if (dev) {
   locales.push(huella(juegoDev));
   // El link con fps no cabe en un QR: el celular escanea dist/qr-dev.png, que abre esta página puente.
   const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-  writeFileSync(ruta('dist/dev.html'), `<!doctype html><meta name=viewport content="width=device-width"><style>a{display:block;font:24px system-ui;margin:24px}</style><a href="${attr(linkDev)}">Con fps</a><a href="${attr(link)}">Sin fps (lo que va en el QR)</a>`);
+  const linkUno = linkDev.replace('/#', '/?uno#'); // queda 1 globo, para probar el final
+  writeFileSync(ruta('dist/dev.html'), `<!doctype html><meta name=viewport content="width=device-width"><style>a{display:block;font:24px system-ui;margin:24px}</style><a href="${attr(linkDev)}">Con fps</a><a href="${attr(linkUno)}">Con fps, queda 1 globo</a><a href="${attr(link)}">Sin fps (lo que va en el QR)</a>`);
   execFileSync('qrencode', ['-l', 'L', '-m', '4', '-s', '8', '-o', 'dist/qr-dev.png'], { input: sitio + 'dev.html', cwd: ruta('.') });
 }
 writeFileSync(ruta('dist/index.html'), armarLector(locales));
