@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { minify } from 'terser';
 import { revisarCodigo, unirFuentes, armarLink, revisarTecho } from './reglas.mjs';
 import { huella, armarLector, huellasDe } from './huella.mjs';
+import { empaquetar } from './empaquetar.mjs';
 
 const ruta = (p) => new URL('../' + p, import.meta.url);
 const fmt = (n) => n.toLocaleString('es-CL');
@@ -54,12 +55,16 @@ for (const [i, p] of partes.entries()) {
 }
 console.log(`  ${'(total)'.padEnd(12)} estimado ${String(totalEstimado).padStart(5)}   juego ${String(juego.length).padStart(6)}`);
 
-// 3. Reglas del código crudo en el #.
-const malas = revisarCodigo(juego);
+// 3. El paquete: el juego comprimido y su descompresor. Es lo que viaja en el #, así que las
+// reglas del link se revisan sobre él (el juego descomprimido ya no pasa por la URL).
+const paquete = empaquetar(juego);
+writeFileSync(ruta('dist/paquete.js'), paquete);
+console.log(`  ${'(comprimido)'.padEnd(12)} paquete ${String(paquete.length).padStart(6)}   (deflate-raw + base64 + descompresor)`);
+const malas = revisarCodigo(paquete);
 if (malas.length) errores.push(...malas.slice(0, 5).map((m) => 'regla: ' + m));
 
 // 4. El link y el techo.
-const link = armarLink(sitio, juego);
+const link = armarLink(sitio, paquete);
 const bytesQR = Buffer.byteLength(link);
 writeFileSync(ruta('dist/link.txt'), link);
 const pasado = revisarTecho(link, techo);
@@ -78,16 +83,18 @@ if (bytesQR <= 2953) {
 }
 
 // 6. El lector de desarrollo (dist/index.html): las versiones oficiales más la actual.
+// Cada versión son dos huellas: la del paquete y la del juego que el paquete descomprime.
 const publicado = ruta('sitio/index.html');
 const oficiales = existsSync(publicado) ? huellasDe(readFileSync(publicado, 'utf8')) : [];
-const actual = huella(juego);
-const locales = [...oficiales, actual];
+const actual = [huella(paquete), huella(juego)];
+const locales = [...oficiales, ...actual];
 if (dev) {
   const extra = readFileSync(ruta('herramientas/dev/fps.js'), 'utf8');
   const juegoDev = (await minify(unirFuentes([...fuentes, extra]), OPCIONES)).code;
-  const linkDev = armarLink(sitio, juegoDev);
+  const paqueteDev = empaquetar(juegoDev);
+  const linkDev = armarLink(sitio, paqueteDev);
   writeFileSync(ruta('dist/link-dev.txt'), linkDev);
-  locales.push(huella(juegoDev));
+  locales.push(huella(paqueteDev), huella(juegoDev));
   // El link con fps no cabe en un QR: el celular escanea dist/qr-dev.png, que abre esta página puente.
   const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   const linkUno = linkDev.replace('/#', '/?uno#'); // queda 1 globo, para probar el final
@@ -97,19 +104,20 @@ if (dev) {
 writeFileSync(ruta('dist/index.html'), armarLector(locales));
 
 // 7. Con --oficial, la versión actual entra al lector publicado. Nunca si algo falló.
-if (oficial && !errores.length && !oficiales.includes(actual)) {
+const esOficial = actual.every((h) => oficiales.includes(h));
+if (oficial && !errores.length && !esOficial) {
   mkdirSync(ruta('sitio'), { recursive: true });
-  writeFileSync(publicado, armarLector([...oficiales, actual]));
-  oficiales.push(actual);
+  oficiales.push(...actual);
+  writeFileSync(publicado, armarLector(oficiales));
 }
 
 // 8. Las dos cifras.
 const lector = existsSync(publicado)
-  ? `${fmt(readFileSync(publicado).length)} B  (${oficiales.length} ${oficiales.length === 1 ? 'versión oficial' : 'versiones oficiales'})`
+  ? `${fmt(readFileSync(publicado).length)} B  (${oficiales.length} huellas oficiales)`
   : 'aún no publicado (usa --oficial)';
 console.log(`\nQR      ${fmt(bytesQR)} / ${fmt(techo)} B  (${Math.round((bytesQR / techo) * 100)} %)  ${qr}`);
 console.log(`Lector  ${lector}`);
-console.log(`Juego   ${actual}  ${oficiales.includes(actual) ? 'oficial' : 'no oficial: solo corre en dist/'}`);
+console.log(`Juego   ${actual[1]}  ${actual.every((h) => oficiales.includes(h)) ? 'oficial' : 'no oficial: solo corre en dist/'}`);
 if (sitio !== cfg.sitio) console.log(`Ojo: el link usa ${sitio}, no el sitio real.`);
 
 if (errores.length) {
