@@ -1,11 +1,19 @@
-// Arranque: la isla al azar, el canvas a pantalla completa y el bucle de dibujo.
+// Arranque: la isla al azar, el canvas a pantalla completa y el bucle de cada cuadro.
 // La página del lector no trae nada: título y estilos los pone el juego (por CSSOM, lo único que deja la CSP).
+// Va al final: es lo único que corre al cargar, y usa todo lo de antes.
 
 document.title = 'Pocket Island Flyover';
-// El canvas mide en píxeles lo mismo que la ventana: basta con fijarlo a las esquinas.
-C.style.cssText = 'position:fixed;inset:0';
-document.body.append(C);
-onresize = () => gl.viewport(0, 0, (C.width = innerWidth), (C.height = innerHeight));
+// El juego siempre se ve horizontal. Si la página está en vertical en un teléfono (rotación
+// bloqueada), la CAJA mide al revés (alto × ancho) y se gira ROT grados: 90 si el teléfono
+// está de lado con la parte de arriba a la izquierda, -90 si a la derecha (lo decide el sensor).
+onresize = () => {
+  GIRADO = TACTIL && innerHeight > innerWidth;
+  let w = GIRADO ? innerHeight : innerWidth, h = GIRADO ? innerWidth : innerHeight;
+  CAJA.style.cssText = `position:fixed;inset:0;width:${w}px;height:${h}px;transform-origin:0 0;transform:${
+    !GIRADO ? '' : ROT > 0 ? `translateX(${h}px)rotate(90deg)` : `translateY(${w}px)rotate(-90deg)`
+  }`;
+  gl.viewport(0, 0, (C.width = w), (C.height = h));
+};
 onresize();
 
 // El programa: compila los dos shaders (35633 vértices, 35632 fragmentos) y los enlaza.
@@ -18,34 +26,53 @@ for (let [tipo, fuente] of [[35633, VERTICES], [35632, FRAGMENTOS]]) {
 }
 gl.linkProgram(PROGRAMA);
 gl.useProgram(PROGRAMA);
+gl.enable(2929); // prueba de profundidad
+gl.clearColor(0.95, 0.87, 0.74, 1); // el cielo de casi atardecer (el mismo color que la niebla)
 
-// La isla: cada vértice son 6 números (posición y normal), 24 bytes; p y n en el shader.
+// Dos buffers: la isla (se sube una vez) y lo que se mueve (avión y viento, cada cuadro).
+// Cada vértice son 6 números (posición y normal), 24 bytes; p y n en el shader.
 let SEMILLA = semillaAlAzar();
 let MALLA = malla(160, SEMILLA);
-gl.bindBuffer(34962, gl.createBuffer());
+let ISLA = gl.createBuffer(), MOVIL = gl.createBuffer();
+gl.bindBuffer(34962, ISLA);
 gl.bufferData(34962, MALLA, 35044);
-['p', 'n'].map((nombre, i) => {
-  let l = gl.getAttribLocation(PROGRAMA, nombre);
-  gl.enableVertexAttribArray(l);
-  gl.vertexAttribPointer(l, 3, 5126, 0, 24, i * 12);
-});
-gl.enable(2929); // prueba de profundidad
-gl.clearColor(0.6, 0.8, 1, 1); // el cielo
+
+// Dibuja n vértices de un buffer. modo: 4 triángulos, 1 líneas. color: [0, 0, 0] para el terreno.
+let dibujar = (buffer, n, modo, ...color) => {
+  gl.bindBuffer(34962, buffer);
+  ['p', 'n'].map((nombre, i) => {
+    let l = gl.getAttribLocation(PROGRAMA, nombre);
+    gl.enableVertexAttribArray(l);
+    gl.vertexAttribPointer(l, 3, 5126, 0, 24, i * 12);
+  });
+  U('k', ...color);
+  gl.drawArrays(modo, 0, n);
+};
+let dibujarMovil = (datos, modo, ...color) => {
+  gl.bindBuffer(34962, MOVIL);
+  gl.bufferData(34962, new Float32Array(datos), 35048);
+  dibujar(MOVIL, datos.length / 6, modo, ...color);
+};
 
 // El color del pasto también sale de la semilla: de verde seco a verde intenso.
 // Con & y no con %: un % seguido de un dígito se confundiría con un escape de la URL.
 U('g', 0.2 + (SEMILLA & 7) / 40, 0.45 + ((SEMILLA >> 3) & 7) / 50, 0.15);
 
+let ANTES = 0;
 let cuadro = (t) => {
   requestAnimationFrame(cuadro);
   t /= 1e3;
-  gl.clear(16640);
-  // Cámara provisoria hasta la tarea del vuelo: da vueltas alrededor de la isla, mirando hacia adelante.
-  // c: posición y ancho/alto; a: rumbo, cabeceo, alabeo y zoom.
-  let f = t / 12;
-  U('c', Math.sin(f) * 0.9, 0.22, Math.cos(f) * 0.9, C.width / C.height);
-  U('a', f + 2.07, -0.25, 0.15, 1.5);
+  let dt = Math.min(t - ANTES, 0.05); // si la pestaña estuvo oculta, no saltar
+  ANTES = t;
+  volar(dt * VOLANDO); // en pausa hasta el primer toque
+  camara(dt);
   U('t', t);
-  gl.drawArrays(4, 0, MALLA.length / 6);
+  gl.clear(16640);
+  dibujar(ISLA, MALLA.length / 6, 4, 0, 0, 0);
+  let avion = avionEnElMundo();
+  dibujarMovil(avion, 4, 0.9, 0.2, 0.15);
+  dibujarMovil(sombra(avion), 4, 0.05, 0.1, 0.1);
+  let viento = lineasDeViento();
+  if (viento.length) dibujarMovil(viento, 1, 1, 1, 1);
 };
 requestAnimationFrame(cuadro);

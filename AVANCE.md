@@ -5,13 +5,13 @@
 - [x] **Techo.** 2.953 bytes (v40-L); QR de 5 cm o más en el CV. Juego crudo en el `#`.
 - [x] **0. El piso.** AGENTS.md, presupuesto, `npm run construir`, repo y PR #1.
 - [x] **1. El lector.** Huella vía CSP, sin red, probado en Safari del iPhone. Publicado en `https://pif.clemgrass.workers.dev/` (PR #2).
-- [ ] **2. La isla.** Semilla al azar, terreno y dibujo en WebGL (plan B: voxel space).
-- [ ] **3. El vuelo.** Física, picada, cámara, WASD e inclinación, probado en el iPhone.
-- [ ] **4. El inicio.** Horizontal, calibración, permiso del sensor, despegue suave y giro de pantalla.
+- [x] **2. La isla.** Terreno por semilla, montaña altísima y dibujo en WebGL1, 60 fps en el iPhone (PR #4).
+- [x] **3. El vuelo.** Física, picada, cámara, WASD e inclinación, probado en el iPhone (rama `feat/vuelo`).
+- [ ] **4. El inicio.** Ya hecho en la tarea 3: horizontal (girado 90° con la rotación bloqueada), permiso y centro al tocar. Falta: despegue suave y qué pasa si se niega el sensor.
 - [ ] **5. Los globos.** Ubicación, choque, pop y sombra.
 - [ ] **6. El reloj.** Parte al despegar, se detiene con el último globo, se sigue volando.
 - [ ] **7. La tabla y el desafío.** Tres letras, link con semilla y tabla, compartir.
-- [ ] **8. La compresión propia**, solo si hace falta.
+- [ ] **8. Achicar y comprimir** (ya no "solo si hace falta": hace falta).
 - [ ] **9. README** en español y en inglés: las dos cifras, el lector completo y el homenaje.
 - [ ] **10. itch.io.** El juego en el PC y el link al sitio en el celular.
 - [ ] **11. Prueba a mano** del QR impreso y del link de desafío en las apps (idealmente con un Android prestado).
@@ -20,7 +20,8 @@
 
 | | Bytes | Nota |
 |---|---|---|
-| QR | 85 / 2.953 | Juego provisorio; prefijo real de 35 B |
+| QR | 6.253 / 2.953 | Isla y vuelo, sin achicar ni comprimir (se hace en la tarea 8) |
+| Juego | 6.218 | Isla 2.703 + vuelo, controles, inicio y avión 3.515 |
 | Lector | 339 | 1 versión oficial (la provisoria); estimado 340 |
 
 ## Hecho
@@ -34,8 +35,21 @@
   (`dist/`) y, con `--oficial`, el publicado (`sitio/index.html`). Probado en Chromium, Firefox y Safari:
   - corre el oficial, también con semilla y con `%23`; el alterado y el vacío quedan en blanco;
   - bloqueados: red y `eval`; permitidos: estilos por CSSOM, WebGL y Web Audio.
-- **Deploy**: Workers Builds conectado a `main` (Worker `pif`, build vacío, deploy `npx wrangler@4.166.0 deploy`).
-  El sitio en vivo es idéntico byte a byte a `sitio/index.html`; el iPhone lo abre desde el QR sin Tailscale.
+- **Deploy**: Workers Builds conectado a `main` (Worker `pif`, build vacío, deploy `npx wrangler@4.166.0 deploy`;
+  las ramas corren `wrangler preview`, que exige `"previews": {}`).
+- **Isla** (PR #4): ruido de valor en 5 octavas hundido hacia el borde, montaña nevada por semilla,
+  malla de 160×160 estirada hasta el horizonte. El build minifica los `glsl\`...\`` y `--dev` agrega
+  contador de fps y una página puente con QR.
+- **Vuelo** (rama `feat/vuelo`):
+  - física: el alabeo hace girar; picada que acelera hasta casi 3 veces; subir frena poco; vuelve sola
+    al crucero; rebote que desvía contra las laderas sin frenar; vuelta automática a la isla;
+  - escala: avión de 0,012 de ala a ala y crucero de 0,05 (cruzar la isla toma ~30 s): la isla se impone;
+  - cámara detrás en la dirección de vuelo, con retraso, acompañando la mitad del alabeo; en picada se
+    abre la vista y aparecen líneas de viento;
+  - sombra del avión en el suelo y el mar (la mejor pista de distancia);
+  - controles: WASD, e inclinación leída en los ejes de la pantalla con centro calibrado al tocar;
+  - inicio: pausa con aviso; con la rotación bloqueada, el juego se gira 90° según el lado del sensor;
+  - casi atardecer: sol bajo y tibio, sombras frescas, cielo y niebla crema.
 
 ## Decisiones
 
@@ -47,19 +61,21 @@
 - **Estimados ×1,5** antes de anotarlos (los de la isla salieron 2 a 3 veces bajo lo medido).
 - **Compresión con `DecompressionStream`** desde un descompresor mínimo en el QR (el lector no descomprime).
   Medido sobre la isla: 2.703 B → 1.468 en deflate → ~1.807 en caracteres seguros para el link.
-- **El build puede pasar el techo mientras se desarrolla;** al final se achica (estilo js13k) y se comprime.
+- **El build puede pasar el techo mientras se desarrolla;** se escribe compacto y se optimiza todo al final.
 - **La montaña se queda** (138 B): cada isla tiene una cumbre nevada sobre 0,5, tierra adentro.
+- **WebGL1**, no WebGL2 (que exige un `#`). Plano cercano a 0,01 para que los cerros lejanos no parpadeen.
 
 ## Para tareas futuras
 
-- **Tarea 2:** el juego pone sus propios estilos por CSSOM (la CSP bloquea `<style>` y atributos
-  `style`), su `<meta viewport>` si lo necesita y su `document.title`; el lector no aporta nada.
+- **El autor tiene cambios pendientes** sobre el vuelo o el aspecto: preguntarle antes de cerrar el juego.
+- **Tarea 4:** despegue suave (los primeros segundos vuela recto); si se niega el sensor, decirlo y dejar reintentar.
 - **Tarea 7:** si el link de desafío se abre en una pestaña donde ya está el juego, Safari solo cambia
   el `#` y no recarga (pasó en la prueba del lector). El juego tiene que escuchar `hashchange`.
-- **v1:** la versión provisoria (`src/arranque.js`) es oficial solo para probar el deploy.
-  Se saca del lector cuando salga la v1; ningún QR la lleva.
+- **Tarea 8:** cuidar que achicar no cambie la sensación de vuelo; probar en el iPhone después.
+- **v1:** la versión provisoria es oficial solo para probar el deploy. Se saca del lector cuando salga
+  la v1; ningún QR la lleva.
 
 ## Próximo paso
 
-Tarea 2, la isla (rama `feat/isla`): hecha y medida, 2.703 B (QR 2.738 / 2.953). Falta que el autor
-la vea en el iPhone (fps y nitidez) y aprobar el PR. Después, la tarea 3: el vuelo.
+Abrir el PR de `feat/vuelo` (tarea 3). Después, la tarea 4 (lo que falta del inicio) o la 5 (los globos),
+según prefiera el autor.
