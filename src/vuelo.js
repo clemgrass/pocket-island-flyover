@@ -5,7 +5,7 @@
 // Parte arriba (a la altura de la montaña) y lejos, fuera de la isla, mirando al centro:
 // desde ahí se ve la isla entera y el camino de globos.
 let CRUCERO = 0.05;
-let X = 0, Y = 0.62, Z = -1.3, RUMBO = 0, CABECEO = 0, ALABEO = 0, V = CRUCERO, RECORRIDO = 0, RAFAGA = 0;
+let X = 0, Y = 0.62, Z = -1.3, RUMBO = 0, CABECEO = 0, ALABEO = 0, V = CRUCERO, RECORRIDO = 0;
 
 // Gira el punto (u, v) en un ángulo t, igual que R() del shader.
 let girar = (u, v, t) => [u * Math.cos(t) - v * Math.sin(t), u * Math.sin(t) + v * Math.cos(t)];
@@ -26,12 +26,6 @@ let volar = (dt) => {
   ALABEO += (giro * 0.9 - ALABEO) * Math.min(1, dt * 3 * rapidez ** 0.5);
   CABECEO += (-picada * 0.7 - CABECEO) * Math.min(1, dt * 2 * rapidez ** 0.5);
   RUMBO += ALABEO * rapidez ** 0.7 * dt;
-  // Ráfagas en la montaña: a menos de 0,3 de su centro el viento sube y levanta el avión rápido,
-  // más fuerte mientras más cerca, hasta el techo. El ciclo: bajar reventando globos, ir a la
-  // montaña, subir con la ráfaga y volver a bajar.
-  let [mx, mz] = montana(SEMILLA);
-  RAFAGA = Y < 0.9 && Math.max(0, 1 - Math.hypot(X - mx, Z - mz) / 0.3);
-  Y += RAFAGA * 0.12 * dt;
   // En picada acelera (hasta casi 3 veces), subiendo frena poco (hasta ~3/4), y siempre vuelve
   // de a poco a la velocidad de crucero.
   V = Math.max(0.035, Math.min(0.15, V + (-Math.sin(CABECEO) * (CABECEO < 0 ? 0.08 : 0.01) + (CRUCERO - V) * 0.6) * dt));
@@ -72,13 +66,12 @@ let camara = (dt) => {
   U('a', CRUMBO, CCABECEO - 0.2, ALABEO * 0.5, 1.5 * (CRUCERO / V) ** 0.4);
 };
 
-// Líneas de viento, en una caja que viaja con la cámara y corren hacia atrás según lo recorrido.
-// Aparecen cuando el avión va rápido (horizontales, más largas mientras más rápido) y en una
-// ráfaga (verticales: el aire pasa hacia abajo mientras el avión sube).
+// Líneas de viento: aparecen cuando el avión va rápido, en una caja que viaja con la cámara,
+// y corren hacia atrás según lo recorrido. Más rápido, más largas.
 let VIENTO = [...Array(40)].map(() => [Math.random() - 0.5, Math.random() - 0.5, Math.random()]);
 let lineasDeViento = () => {
-  let m = [], largo = Math.max(0, (V - CRUCERO * 1.3) * 0.2), alto = RAFAGA * 0.03;
-  if (largo || alto)
+  let m = [], largo = (V - CRUCERO * 1.3) * 0.2;
+  if (largo > 0)
     for (let [a, b, c] of VIENTO) {
       c -= RECORRIDO * 8;
       c -= Math.floor(c); // vuelve a empezar adelante (sin %: se confundiría con un escape)
@@ -86,7 +79,7 @@ let lineasDeViento = () => {
       x += CX;
       z += CZ;
       let y = CY + b * 0.025;
-      m.push(x, y, z, 0, 1, 0, x - Math.sin(RUMBO) * largo, y - alto, z - Math.cos(RUMBO) * largo, 0, 1, 0);
+      m.push(x, y, z, 0, 1, 0, x - Math.sin(RUMBO) * largo, y, z - Math.cos(RUMBO) * largo, 0, 1, 0);
     }
   return m;
 };

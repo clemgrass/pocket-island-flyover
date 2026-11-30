@@ -7,7 +7,7 @@
     { "parte": "webgl", "estimado": 250, "medido": 148 },
     { "parte": "shaders", "estimado": 500, "medido": 863 },
     { "parte": "controles", "estimado": 330 },
-    { "parte": "vuelo", "estimado": 1140 },
+    { "parte": "vuelo", "estimado": 870 },
     { "parte": "inicio", "estimado": 375 },
     { "parte": "globos", "estimado": 840 },
     { "parte": "pop", "estimado": 225 },
