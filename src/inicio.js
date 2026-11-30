@@ -23,13 +23,13 @@ let MENSAJE = texto('top:25%;width:100%;text-align:center;font-size:9vmin');
 let INICIO, FIN;
 let mostrarReloj = (t) => {
   if (VOLANDO) INICIO ??= t;
-  if (terminado(GLOBOS)) FIN ??= t;
+  if (terminado(GLOBOS) && !FIN) pedirNombre(Math.floor(((FIN = t) - INICIO) * 100 + 1e-6));
   RELOJ.textContent = formatear(tiempo(t, INICIO, FIN));
   MENSAJE.textContent = FIN && t - FIN < 6 ? '¡' + GLOBOS.length + ' globos en ' + RELOJ.textContent + '!' : '';
 };
 
 let AVISO = document.createElement('p');
-AVISO.style.cssText = 'position:absolute;inset:0;margin:0;padding:5vmin;display:grid;place-items:center;text-align:center;font:6vmin system-ui;color:white;background:rgba(0,0,0,.35)';
+AVISO.style.cssText = 'position:absolute;inset:0;margin:0;padding:5vmin;display:grid;place-items:center;text-align:center;font:6vmin system-ui;color:white;background:rgba(0,0,0,.35);white-space:pre-line';
 AVISO.textContent = TACTIL
   ? 'Pon el teléfono de lado, sostenlo como te acomode y toca la pantalla'
   : 'Haz clic para despegar. A y D giran, W pica, S sube';

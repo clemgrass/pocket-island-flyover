@@ -17,7 +17,8 @@ const fpsContar = (t) => {
 requestAnimationFrame(fpsContar);
 // En el navegador automatizado de las capturas (Chromium headless) despega solo, sin el aviso.
 // Con una ventana de 1001 de ancho, además revienta todos los globos a los 2 s (para ver el final).
-if (/Headless/.test(navigator.userAgent)) {
+// Con 1002, no despega solo (para leer el aviso del inicio).
+if (/Headless/.test(navigator.userAgent) && innerWidth != 1002) {
   AVISO.onclick();
   if (innerWidth == 1001) setTimeout(() => GLOBOS.map((g) => (g[3] = 1)), 2e3);
 }

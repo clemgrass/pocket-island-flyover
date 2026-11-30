@@ -31,7 +31,14 @@ gl.clearColor(0.95, 0.87, 0.74, 1); // el cielo de casi atardecer (el mismo colo
 
 // Dos buffers: la isla (se sube una vez) y lo que se mueve (avión y viento, cada cuadro).
 // Cada vértice son 6 números (posición y normal), 24 bytes; p y n en el shader.
-let SEMILLA = semillaAlAzar();
+// El desafío: lo que viene después del segundo # (semilla y tabla). Sin desafío, isla al azar.
+// Si el link cambia (un desafío abierto en la misma pestaña), se recarga: Safari solo cambia el #.
+// El # se escribe \x23 dentro de una expresión regular: el código del juego no puede llevar #.
+let DESAFIO = decodificar(unescape(location.hash).split(/\x23/)[2] || '');
+let SEMILLA = DESAFIO ? DESAFIO.semilla : semillaAlAzar();
+let TABLA = DESAFIO ? DESAFIO.tabla : [];
+onhashchange = () => location.reload();
+if (TABLA[0]) AVISO.textContent = 'Tiempo a ganar: ' + formatear(TABLA[0][1] / 100) + '\n' + lineas() + '\n\n' + AVISO.textContent;
 let MALLA = malla(160, SEMILLA);
 let GLOBOS = ubicarGlobos(SEMILLA, X, Y, Z); // el camino parte desde donde parte el avión
 let ISLA = gl.createBuffer(), MOVIL = gl.createBuffer();
