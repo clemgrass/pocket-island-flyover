@@ -2,7 +2,7 @@
 // Nombres de una letra porque viajan tal cual en el QR.
 
 // Vértices. p: posición; n: normal; c: cámara (xyz) y ancho/alto (w); a: rumbo, cabeceo, alabeo y zoom.
-const VERTICES = glsl`
+let VERTICES = glsl`
   attribute vec3 p, n;
   uniform vec4 c, a;
   varying vec3 P, N, V;
@@ -18,21 +18,25 @@ const VERTICES = glsl`
     q.xz *= R(a.x);
     q.yz *= R(a.y);
     q.xy *= R(a.z);
-    // perspectiva sin plano lejano: la niebla se encarga de la distancia
-    gl_Position = vec4(q.x * a.w / c.w, q.y * a.w, q.z - .004, q.z);
+    // perspectiva sin plano lejano (la niebla se encarga de la distancia). Plano cercano a 0,01:
+    // más chico haría que los cerros lejanos parpadeen y se crucen por falta de precisión.
+    gl_Position = vec4(q.x * a.w / c.w, q.y * a.w, q.z - .02, q.z);
   }`;
 
-// Fragmentos. g: color del pasto (sale de la semilla); t: tiempo, para el brillo del agua.
-// l: dirección del sol, ya normalizada.
-const FRAGMENTOS = glsl`
+// Fragmentos. g: color del pasto (sale de la semilla); k: color fijo para el avión y el viento
+// (0 = terreno); t: tiempo, para el brillo del agua. l: dirección del sol, ya normalizada.
+let FRAGMENTOS = glsl`
   precision mediump float;
   varying vec3 P, N, V;
-  uniform vec3 g;
+  uniform vec3 g, k;
   uniform float t;
   void main() {
     vec3 l = vec3(.6, .72, .36), C;
     float h = P.y;
-    if (h < 0.) {
+    if (k.x > 0.) {
+      // avión y viento: su color, con luz por las dos caras
+      C = k * (.5 + .5 * abs(dot(N, l)));
+    } else if (h < 0.) {
       // agua: turquesa en la orilla, azul en lo hondo, y el sol brillando en las olas
       vec3 o = normalize(vec3(sin(P.x * 90. + t) * .06, 1, sin(P.z * 70. + t * 1.3) * .06));
       C = mix(vec3(.1, .6, .6), vec3(0, .2, .4), min(-h * 20., 1.))
@@ -45,5 +49,5 @@ const FRAGMENTOS = glsl`
       C *= .35 + .75 * max(dot(N, l), 0.);
     }
     // niebla: lo lejano se funde con el cielo
-    gl_FragColor = vec4(mix(C, vec3(.6, .8, 1), smoothstep(.5, 2.5, length(V))), 1);
+    gl_FragColor = vec4(mix(C, vec3(.6, .8, 1), smoothstep(.8, 3., length(V))), 1);
   }`;
