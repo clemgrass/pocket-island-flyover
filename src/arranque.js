@@ -28,17 +28,11 @@ for (let [tipo, fuente] of [[35633, VERTICES], [35632, FRAGMENTOS]]) {
 gl.linkProgram(PROGRAMA);
 gl.useProgram(PROGRAMA);
 gl.enable(2929); // prueba de profundidad
-gl.clearColor(0.95, 0.87, 0.74, 1); // el cielo de casi atardecer (el mismo color que la niebla)
+gl.clearColor(0.95, 0.87, 0.74, 1); // el cielo de casi atardecer
 
-// Dos buffers: la isla (se sube una vez) y lo que se mueve (avión y viento, cada cuadro).
-// Cada vértice son 6 números (posición y normal), 24 bytes; p y n en el shader.
-// El desafío: lo que viene después del segundo # (semilla y tabla). Sin desafío, isla al azar.
-// Si el link cambia (un desafío abierto en la misma pestaña), se recarga: Safari solo cambia el #.
-let DESAFIO = decodificar(unescape(location.hash).split('#')[2] || '');
-let SEMILLA = DESAFIO ? DESAFIO.semilla : semillaAlAzar();
-let TABLA = DESAFIO ? DESAFIO.tabla : [];
-onhashchange = () => location.reload();
-if (TABLA[0]) INDICACION.textContent = '\nTiempo a ganar: ' + formatear(TABLA[0][1] / 100) + '\n' + lineas() + '\n\n' + INDICACION.textContent;
+// Cada escaneo, una isla al azar. Dos buffers: la isla (se sube una vez) y lo que se mueve
+// (avión y viento, cada cuadro). Cada vértice son 6 números (posición y normal), 24 bytes.
+let SEMILLA = semillaAlAzar();
 let MALLA = malla(160, SEMILLA);
 let GLOBOS = ubicarGlobos(SEMILLA, X, Y, Z); // el camino parte desde donde parte el avión
 let ISLA = gl.createBuffer(), MOVIL = gl.createBuffer();
@@ -66,17 +60,14 @@ let dibujarMovil = (datos, modo, ...color) => {
 // Con & y no con %: un % seguido de un dígito se confundiría con un escape de la URL.
 U('g', 0.2 + (SEMILLA & 7) / 40, 0.45 + ((SEMILLA >> 3) & 7) / 50, 0.15);
 
-// PAUSA: con la tarjeta del final abierta no se dibuja nada; queda la última imagen.
-let ANTES = 0, PAUSA = 0;
+let ANTES = 0;
 let cuadro = (t) => {
   requestAnimationFrame(cuadro);
-  if (PAUSA) return;
   t /= 1e3;
   let dt = Math.min(t - ANTES, 0.05); // si la pestaña estuvo oculta, no saltar
   ANTES = t;
   volar(dt * VOLANDO); // en pausa hasta el primer toque
   camara(dt);
-  U('t', t);
   gl.clear(16640);
   dibujar(ISLA, MALLA.length / 6, 4, 0, 0, 0);
   let avion = avionEnElMundo();

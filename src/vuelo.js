@@ -19,7 +19,7 @@ let volar = (dt) => {
   // Lejos de la isla, el avión vuelve solo: gira suave hacia el centro.
   if (Math.hypot(X, Z) > 1.2) {
     let d = Math.atan2(-X, -Z) - RUMBO;
-    giro = limitar(Math.atan2(Math.sin(d), Math.cos(d)) * 2);
+    giro = limitar(corto(d) * 2);
   }
   // Muy alto, deja de subir.
   if (Y > 0.9) picada = Math.max(picada, 0);
@@ -48,7 +48,7 @@ let volar = (dt) => {
     let dx = Math.sin(RUMBO), dz = Math.cos(RUMBO), p = (2 * (dx * gx + dz * gz)) / (gx * gx + gz * gz);
     if (p < 0) {
       let d = Math.atan2(dx - p * gx, dz - p * gz) - RUMBO;
-      RUMBO += Math.atan2(Math.sin(d), Math.cos(d)); // el giro más corto, para que la cámara no dé la vuelta
+      RUMBO += corto(d); // el giro más corto, para que la cámara no dé la vuelta
     }
     Y = suelo;
     CABECEO = Math.max(CABECEO, 0.3);

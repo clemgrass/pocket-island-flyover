@@ -16,17 +16,20 @@ let elemento = (padre, tipo, estilo, texto = '') => {
   return e;
 };
 
-// Arriba: el reloj a la izquierda y el contador de globos a la derecha (lo actualiza globos()).
+// Arriba: el reloj a la izquierda y el contador de globos a la derecha (lo actualiza globos());
+// al centro, el mensaje del final.
 let RELOJ = elemento(CAJA, 'b', 'position:absolute;top:3vmin;left:4vmin');
 let CONTADOR = elemento(CAJA, 'b', 'position:absolute;top:3vmin;right:4vmin');
+let MENSAJE = elemento(CAJA, 'b', 'position:absolute;top:25%;width:100%;font-size:8vmin');
 
-// Cada cuadro: el reloj parte al despegar y se detiene con el último globo; ahí aparece la
-// tarjeta del final (pedirNombre, en tabla.js). Después se sigue volando con el tiempo quieto.
+// Cada cuadro: el reloj parte al despegar y se detiene con el último globo. Ahí aparece el
+// tiempo al centro por 6 segundos, y se sigue volando con el reloj quieto.
 let INICIO, FIN;
 let mostrarReloj = (t) => {
   if (VOLANDO) INICIO ??= t;
-  if (terminado(GLOBOS) && !FIN) pedirNombre(Math.floor(((FIN = t) - INICIO) * 100 + 1e-6));
+  if (terminado(GLOBOS)) FIN ??= t;
   RELOJ.textContent = formatear(tiempo(t, INICIO, FIN));
+  MENSAJE.textContent = t - FIN < 6 ? '¡' + GLOBOS.length + ' globos en ' + RELOJ.textContent + '!' : '';
 };
 
 // El aviso: el título y, debajo, las indicaciones (las cambian el desafío y el aviso del sensor).

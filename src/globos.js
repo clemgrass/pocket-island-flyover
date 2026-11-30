@@ -1,4 +1,4 @@
-import { altura, azar, limitar } from './terreno.js';
+import { altura, azar, limitar, corto, rejilla } from './terreno.js';
 
 // El punto más alto del terreno a menos de 0,03 de (x, z): el globo tiene que quedar sobre él.
 let sueloCerca = (x, z, s) => {
@@ -14,8 +14,7 @@ let sueloCerca = (x, z, s) => {
 let camino = (s, k, n, x, y, z) => {
   let globos = [], rumbo = Math.atan2(-x, -z);
   for (let i = 0; i < n; i++) {
-    let d = Math.atan2(-x, -z) - rumbo;
-    rumbo += limitar((azar(i, k, s) - 0.5) * 1.2 + Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, Math.hypot(x, z)) * 0.6, 1.1);
+    rumbo += limitar((azar(i, k, s) - 0.5) * 1.2 + corto(Math.atan2(-x, -z) - rumbo) * Math.min(1, Math.hypot(x, z)) * 0.6, 1.1);
     let paso = i ? 0.28 : 0.4;
     x += Math.sin(rumbo) * paso;
     z += Math.cos(rumbo) * paso;
@@ -71,12 +70,10 @@ export let ubicarGlobos = (s, x, y, z) => {
 
 // Esfera de radio 1 en triángulos (8 × 8 celdas): en una esfera, posición y normal son el mismo vector.
 let ESFERA = [];
-for (let i = 0; i < 8; i++)
-  for (let j = 0; j < 8; j++)
-    for (let [a, b] of [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]) {
-      let t = ((i + a) * Math.PI) / 8, f = ((j + b) * Math.PI) / 4;
-      ESFERA.push([Math.sin(t) * Math.cos(f), Math.cos(t), Math.sin(t) * Math.sin(f)]);
-    }
+rejilla(8, (i, j) => {
+  let t = (i * Math.PI) / 8, f = (j * Math.PI) / 4;
+  ESFERA.push([Math.sin(t) * Math.cos(f), Math.cos(t), Math.sin(t) * Math.sin(f)]);
+});
 
 // Cada cuadro: revienta los que el avión toca y dibuja los que quedan, con su sombra.
 // Se ven de radio 0,009 pero revientan a 0,017: más fáciles de chocar de lo que parecen.
@@ -94,6 +91,5 @@ let globos = (t) => {
     let m = ESFERA.flatMap((p) => [x + p[0] * 0.009, y + p[1] * 0.009, z + p[2] * 0.009, ...p]);
     // un color distinto por globo, repartido en el círculo de colores
     dibujarMovil(m, 4, ...[0, 2, 4].map((c) => 0.55 + 0.45 * Math.cos(i * 2.4 + c)));
-    dibujarMovil(sombra(m), 4, 0.05, 0.1, 0.1);
   });
 };

@@ -6,6 +6,15 @@ export let semillaAlAzar = () => (Math.random() * 2 ** 32) >>> 0;
 // v entre -m y m (por defecto, entre -1 y 1).
 export let limitar = (v, m = 1) => Math.max(-m, Math.min(m, v));
 
+// Un ángulo llevado a entre -π y π: el giro más corto.
+export let corto = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+// Una rejilla de n × n celdas, dos triángulos por celda: llama a f con cada vértice (i, j).
+// La usan la malla de la isla y la esfera de los globos.
+export let rejilla = (n, f) => {
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) f(i, j), f(i + 1, j), f(i, j + 1), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1);
+};
+
 // Un número fijo en [0, 1) para cada esquina (i, j) de la grilla y cada semilla.
 export let azar = (i, j, s) => {
   let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ s;
@@ -45,7 +54,7 @@ export let altura = (x, z, s) => {
 // lejano, que es plano. Así el agua llega hasta el horizonte sin gastar vértices.
 export let malla = (n, s) => {
   let m = [];
-  let v = (i, j) => {
+  rejilla(n, (i, j) => {
     let x = (i * 2) / n - 1, z = (j * 2) / n - 1;
     x += 30 * x ** 15;
     z += 30 * z ** 15;
@@ -53,7 +62,6 @@ export let malla = (n, s) => {
     let nz = altura(x, z - 0.001, s) - altura(x, z + 0.001, s);
     let l = Math.hypot(nx, 0.002, nz);
     m.push(x, altura(x, z, s), z, nx / l, 0.002 / l, nz / l);
-  };
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) v(i, j), v(i + 1, j), v(i, j + 1), v(i + 1, j), v(i + 1, j + 1), v(i, j + 1);
+  });
   return new Float32Array(m);
 };
