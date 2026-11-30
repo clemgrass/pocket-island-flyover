@@ -63,6 +63,11 @@ test('revisarTecho: el límite exacto pasa, un byte más falla', () => {
   assert.match(revisarTecho('a'.repeat(2954), 2953), /pasa el techo/);
 });
 
+test('revisarTecho: la cámara del iPhone corta los links de más de 4.096 caracteres', () => {
+  assert.match(revisarTecho('0'.repeat(4097), 2953), /4\.?096/);
+  assert.equal(revisarTecho('0'.repeat(4096), 2953), null);
+});
+
 test('bitsQR: en modo byte, 8 bits por carácter más 20 de cabecera', () => {
   assert.equal(bitsQR('abc'), 20 + 24);
 });

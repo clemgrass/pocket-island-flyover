@@ -13,11 +13,13 @@ let girar = (u, v, t) => [u * Math.cos(t) - v * Math.sin(t), u * Math.sin(t) + v
 let volar = (dt) => {
   // (La vuelta automática a la isla y el techo de vuelo se sacaron para caber.)
   let [giro, picada] = mandos();
-  // Sin límites (decidido por el autor): los mandos giran el avión sobre sí mismo (hasta 3 rad/s)
-  // y suben o bajan la nariz (hasta 1,5 rad/s). Manteniéndolos se hacen toneles y loops.
-  // El avión dobla según cuánto está ladeado: de espalda ya no dobla.
-  ALABEO += giro * 3 * dt;
-  CABECEO -= picada * 1.5 * dt;
+  // Sin límites, pero estable (decidido por el autor): los mandos giran el avión (hasta 3 rad/s
+  // de ala y 1,5 de nariz) y un enderezamiento siempre lo empuja a nivelado (-sen del ángulo).
+  // Con poca inclinación se equilibran y el avión queda en un ángulo proporcional (fácil de
+  // manejar); pasado ~2/3 del recorrido el mando gana y hace un tonel o un loop. Al soltar, se
+  // endereza solo, también desde de espalda. El avión dobla según cuánto está ladeado.
+  ALABEO += (giro * 3 - Math.sin(ALABEO) * 2) * dt;
+  CABECEO -= (picada * 1.5 + Math.sin(CABECEO)) * dt;
   RUMBO += Math.sin(ALABEO) * dt;
   // La velocidad sale de la inclinación: bajando, hasta 1,45 veces el crucero; subiendo, la mitad.
   let v = 0.035 * (1 - 0.7 * Math.sin(CABECEO)) * dt;

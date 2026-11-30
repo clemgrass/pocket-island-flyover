@@ -53,7 +53,10 @@ export function bitsQR(texto) {
 
 // Devuelve null si el link cabe en el techo, o el mensaje de error. El techo se da en bytes de
 // modo byte (2.953 = un QR v40-L lleno); con modo alfanumérico caben más caracteres.
+// Además, la cámara del iPhone corta los links de más de 4.096 caracteres (medido: uno de 4.118
+// abría en blanco; con 3.926 corre).
 export function revisarTecho(link, techo) {
+  if (link.length > 4096) return `el link pasa los 4096 caracteres que deja la cámara del iPhone (${link.length})`;
   const bits = bitsQR(link), limite = 20 + techo * 8;
   return bits > limite ? `el QR pasa el techo: ${bits} > ${limite} bits (${Math.round((bits / limite) * 100)} % de un v40-L)` : null;
 }
