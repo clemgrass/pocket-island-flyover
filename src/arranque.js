@@ -36,7 +36,7 @@ gl.clearColor(0.95, 0.87, 0.74, 1); // el cielo de casi atardecer
 // globos, viento) se sube a otro en cada cuadro.
 let SEMILLA = semillaAlAzar();
 let MALLA = malla(160, SEMILLA);
-let GLOBOS = ubicarGlobos(SEMILLA, X, Y, Z); // el camino parte desde donde parte el avión
+let GLOBOS = ubicarGlobos(SEMILLA);
 let ISLA = gl.createBuffer(), MOVIL = gl.createBuffer();
 gl.bindBuffer(34962, ISLA);
 gl.bufferData(34962, MALLA, 35044);
@@ -67,7 +67,5 @@ let cuadro = (t) => {
   dibujar(avion, 4, 0.9, 0.2, 0.15);
   dibujar(sombra(avion), 4, 0.05, 0.1, 0.1);
   globos(t);
-  mostrarReloj(t);
-  dibujar(lineasDeViento(), 1, 1, 1, 1);
 };
 requestAnimationFrame(cuadro);

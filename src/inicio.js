@@ -16,18 +16,9 @@ let elemento = (padre, tipo, estilo, texto = '') => {
   return e;
 };
 
-// Arriba: el reloj a la izquierda y el contador de globos a la derecha (lo actualiza globos()).
-// No hay más texto (decidido por el autor): el reloj detenido es el tiempo del final.
-let RELOJ = elemento(CAJA, 'b', 'position:absolute;top:3vmin;left:4vmin');
+// Arriba a la derecha, el contador de globos (lo actualiza globos()). No hay más texto ni reloj
+// (decidido por el autor: el juego es volar tranquilo y explorar).
 let CONTADOR = elemento(CAJA, 'b', 'position:absolute;top:3vmin;right:4vmin');
-
-// Cada cuadro: el reloj parte al despegar y se detiene con el último globo; se sigue volando.
-let INICIO, FIN;
-let mostrarReloj = (t) => {
-  if (VOLANDO) INICIO ??= t;
-  if (terminado(GLOBOS)) FIN ??= t;
-  RELOJ.textContent = formatear(tiempo(t, INICIO, FIN));
-};
 
 // El inicio: un velo oscuro, sin texto, que se toca para despegar.
 let AVISO = elemento(CAJA, 'p', 'position:absolute;inset:0;margin:0;background:#0006');
