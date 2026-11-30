@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# Generado por prueba-techo/generar.mjs; lleva el nombre de la máquina en la tailnet.
+prueba-techo/sitio/hoja.html
+prueba-techo/sitio/esperado.js
+prueba-techo/hoja-techo.pdf

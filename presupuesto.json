@@ -1,0 +1,18 @@
+{
+  "techo": 2953,
+  "sitio": "https://isla.xxxxxxxx.workers.dev/",
+  "partes": [
+    { "parte": "arranque", "estimado": 100 },
+    { "parte": "webgl", "estimado": 300 },
+    { "parte": "shaders", "estimado": 500 },
+    { "parte": "terreno", "estimado": 350 },
+    { "parte": "vuelo", "estimado": 400 },
+    { "parte": "controles", "estimado": 250 },
+    { "parte": "inicio", "estimado": 150 },
+    { "parte": "globos", "estimado": 250 },
+    { "parte": "pop", "estimado": 70 },
+    { "parte": "reloj", "estimado": 100 },
+    { "parte": "tabla", "estimado": 220 },
+    { "parte": "avion", "estimado": 80 }
+  ]
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificador del QR</title>
+<style>
+  body { margin: 0; padding: 20px; font: 18px/1.4 system-ui, sans-serif; background: #111; color: #eee; }
+  #r { font-size: 40px; font-weight: 700; margin: 10px 0; }
+  .ok { color: #4caf50; } .mal { color: #ff5252; }
+  code { word-break: break-all; font-size: 13px; background: #222; padding: 2px 4px; }
+</style>
+</head>
+<body>
+<div id="id"></div>
+<div id="r">…</div>
+<div id="d"></div>
+<p><a href="hoja.html" style="color:#8cf">Hoja de prueba</a></p>
+<script type="module">
+import { carga, ALFABETOS } from './carga.js';
+import { ESPERADO } from './esperado.js';
+
+const $ = (i) => document.getElementById(i);
+const recibido = location.hash.slice(1);
+const id = recibido.split('.')[0];
+const e = ESPERADO[id];
+
+if (!recibido) {
+  $('r').textContent = 'Sin nada después del #';
+} else if (!e) {
+  $('r').innerHTML = '<span class="mal">✗ Código desconocido</span>';
+  $('d').innerHTML = `Llegaron ${recibido.length} caracteres: <code>${recibido.slice(0, 80).replace(/</g, '&lt;')}</code>`;
+} else {
+  const debe = carga(id, ALFABETOS[e.alf], e.largo);
+  // El navegador escapa en el # espacio, " < > ` (norma URL de WHATWG), y la cámara puede escapar más.
+  // La carga nunca trae '%' seguido de hexadecimal, así que todo %HH es un escape y se deshace sin ambigüedad.
+  const escapes = [...new Set((recibido.match(/%[0-9a-f]{2}/gi) || []).map((m) => `${m}=${String.fromCharCode(parseInt(m.slice(1), 16))}`))];
+  const limpio = recibido.replace(/%[0-9a-f]{2}/gi, (m) => String.fromCharCode(parseInt(m.slice(1), 16)));
+  $('id').textContent = `${id} · ${e.total} bytes en el QR · ${location.href.length} caracteres en la barra`;
+  if (recibido === debe) {
+    $('r').innerHTML = '<span class="ok">✓ Completo, idéntico</span>';
+  } else if (limpio === debe) {
+    $('r').innerHTML = '<span class="ok">✓ Completo</span>';
+    $('d').innerHTML = `Llegó escapado: <code>${escapes.join(' ').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code>. Se recupera igual.`;
+  } else {
+    let i = 0;
+    while (i < debe.length && limpio[i] === debe[i]) i++;
+    const ver = (s) => `<code>${s.slice(Math.max(0, i - 10), i + 20).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code>`;
+    $('r').innerHTML = '<span class="mal">✗ Llegó distinto</span>';
+    $('d').innerHTML = `Largo esperado ${debe.length}, llegó ${limpio.length} (crudo ${recibido.length}).<br>
+      Primera diferencia en la posición ${i}.<br>Esperado: ${ver(debe)}<br>Llegó: ${ver(limpio)}<br>
+      Escapes: <code>${escapes.join(' ').replace(/&/g, '&amp;').replace(/</g, '&lt;') || 'ninguno'}</code><br>
+      Final de lo que llegó: <code>${recibido.slice(-40).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code>`;
+  }
+}
+</script>
+</body>
+</html>
