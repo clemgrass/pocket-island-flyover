@@ -1,6 +1,7 @@
 {
   "techo": 2953,
-  "sitio": "https://isla.xxxxxxxx.workers.dev/",
+  "sitio": "https://pif.clemgrass.workers.dev/",
+  "lector": { "estimado": 340, "nota": "con 1 versión oficial; cada versión suma 54" },
   "partes": [
     { "parte": "arranque", "estimado": 100 },
     { "parte": "webgl", "estimado": 300 },
