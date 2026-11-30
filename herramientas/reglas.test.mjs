@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { revisarCodigo, unirFuentes, armarLink, revisarTecho, minificarGLSL } from './reglas.mjs';
+import { revisarCodigo, unirFuentes, armarLink, revisarTecho, minificarGLSL, bitsQR } from './reglas.mjs';
 
 test('minificarGLSL quita comentarios y espacios que sobran', () => {
   const g = `
@@ -60,5 +60,20 @@ test('armarLink pone el juego después del #', () => {
 
 test('revisarTecho: el límite exacto pasa, un byte más falla', () => {
   assert.equal(revisarTecho('a'.repeat(2953), 2953), null);
-  assert.match(revisarTecho('a'.repeat(2954), 2953), /2954 > 2953/);
+  assert.match(revisarTecho('a'.repeat(2954), 2953), /pasa el techo/);
+});
+
+test('bitsQR: en modo byte, 8 bits por carácter más 20 de cabecera', () => {
+  assert.equal(bitsQR('abc'), 20 + 24);
+});
+
+test('bitsQR: un tramo largo de 0-9 A-Z espacio $*+-./: va en modo alfanumérico (11 bits cada 2)', () => {
+  const datos = 'AB$ :'.repeat(20); // 100 caracteres alfanuméricos
+  assert.equal(bitsQR('x="' + datos + '"'), 20 + 3 * 8 + (17 + 50 * 11) + 20 + 8);
+});
+
+test('revisarTecho cuenta el modo alfanumérico: caben más caracteres que en modo byte', () => {
+  const link = 'https://x/#d="' + '0Z9 '.repeat(1000) + '"'; // 4.000 alfanuméricos
+  assert.equal(revisarTecho(link, 2953), null);
+  assert.ok(link.length > 2953);
 });

@@ -9,7 +9,8 @@ document.title = 'Pocket Island Flyover';
 onresize = () => {
   GIRADO = TACTIL && innerHeight > innerWidth;
   let w = GIRADO ? innerHeight : innerWidth, h = GIRADO ? innerWidth : innerHeight;
-  CAJA.style.cssText = `position:fixed;inset:0;width:${w}px;height:${h}px;transform-origin:0 0;transform:${
+  // Los estilos de texto van una sola vez aquí y los heredan todos los textos del juego.
+  CAJA.style.cssText = `font:5vmin/1.4 system-ui;color:#fff;text-align:center;white-space:pre-line;text-shadow:0 0 1vmin #0009;position:fixed;inset:0;width:${w}px;height:${h}px;transform-origin:0 0;transform:${
     !GIRADO ? '' : ROT > 0 ? `translateX(${h}px)rotate(90deg)` : `translateY(${w}px)rotate(-90deg)`
   }`;
   gl.viewport(0, 0, (C.width = w), (C.height = h));
@@ -33,8 +34,7 @@ gl.clearColor(0.95, 0.87, 0.74, 1); // el cielo de casi atardecer (el mismo colo
 // Cada vértice son 6 números (posición y normal), 24 bytes; p y n en el shader.
 // El desafío: lo que viene después del segundo # (semilla y tabla). Sin desafío, isla al azar.
 // Si el link cambia (un desafío abierto en la misma pestaña), se recarga: Safari solo cambia el #.
-// El # se escribe \x23 dentro de una expresión regular: el código del juego no puede llevar #.
-let DESAFIO = decodificar(unescape(location.hash).split(/\x23/)[2] || '');
+let DESAFIO = decodificar(unescape(location.hash).split('#')[2] || '');
 let SEMILLA = DESAFIO ? DESAFIO.semilla : semillaAlAzar();
 let TABLA = DESAFIO ? DESAFIO.tabla : [];
 onhashchange = () => location.reload();

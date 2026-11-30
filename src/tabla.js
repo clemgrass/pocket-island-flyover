@@ -40,19 +40,9 @@ export let anotar = (tabla, letras, centesimas) =>
 // La tabla en líneas: "1. CLE 1:23.45".
 let lineas = () => TABLA.map(([l, c], i) => i + 1 + '. ' + l + ' ' + formatear(c / 100)).join('\n');
 
-// Un elemento dentro de otro, con su estilo.
-let elemento = (padre, tipo, estilo) => {
-  let e = document.createElement(tipo);
-  e.style.cssText = estilo;
-  padre.append(e);
-  return e;
-};
-let boton = (padre, texto, accion) => {
-  let b = elemento(padre, 'button', 'font:inherit;color:white;background:rgba(255,255,255,.18);border:0;border-radius:2vmin;padding:1vmin 3vmin;margin:1vmin');
-  b.textContent = texto;
-  b.onclick = accion;
-  return b;
-};
+let boton = (padre, texto, accion) =>
+  (elemento(padre, 'button', 'font:inherit;color:inherit;background:#fff3;border:0;border-radius:2vmin;padding:1vmin 3vmin;margin:1vmin', texto).onclick = accion) &&
+  padre.lastChild;
 
 // Al terminar, una tarjeta al centro: el tiempo, tres letras al estilo arcade (sin abrir el
 // teclado del celular) y "Listo"; después la tabla y el link del desafío (el mismo juego, la
@@ -62,10 +52,9 @@ let boton = (padre, texto, accion) => {
 let pedirNombre = (centesimas) => {
   PAUSA = 1;
   let letras = [0, 0, 0], filas = [], sel = 0, opciones;
-  let tarjeta = elemento(CAJA, 'div', 'position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;max-width:80%;padding:3vmin 6vmin;border-radius:3vmin;background:rgba(0,0,0,.5);color:white;font:5vmin system-ui;text-align:center;white-space:pre-line');
-  let texto = (t, estilo) => (elemento(tarjeta, 'div', estilo).textContent = t);
-  let titulo = () => texto('¡' + GLOBOS.length + ' globos en ' + formatear(centesimas / 100) + '!', 'font-size:7vmin;font-weight:bold;margin-bottom:2vmin');
-  let marcar = () => opciones.map((o, i) => (o.style.outline = i == sel && !TACTIL ? '.6vmin solid white' : ''));
+  let tarjeta = elemento(CAJA, 'div', 'position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;padding:3vmin 6vmin;border-radius:3vmin;background:#0008');
+  let titulo = () => elemento(tarjeta, 'div', 'font-size:7vmin;font-weight:700', '¡' + GLOBOS.length + ' globos en ' + formatear(centesimas / 100) + '!');
+  let marcar = () => opciones.map((o, i) => (o.style.outline = i == sel && !TACTIL ? '.6vmin solid' : ''));
   let cambiar = (i, d) => {
     letras[i] += d;
     letras[i] = letras[i] < 0 ? 25 : letras[i] > 25 ? 0 : letras[i];
@@ -84,12 +73,11 @@ let pedirNombre = (centesimas) => {
   let listo = () => {
     TABLA = anotar(TABLA, letras.map((l) => String.fromCharCode(65 + l)).join(''), centesimas);
     // El juego tal como llegó (también si una app escapó el # como %23) y los datos nuevos.
-    // # y % van como \x23 y \x25 en expresiones regulares: el código del juego no puede llevarlos.
-    let [base, juego] = location.href.split(/\x23|\x2523/i), link = base + location.hash[0] + juego + location.hash[0] + codificar(SEMILLA, TABLA);
+    let [base, juego] = location.href.split(/#|%23/i), link = base + '#' + juego + '#' + codificar(SEMILLA, TABLA);
     tarjeta.textContent = '';
     titulo();
-    texto(lineas(), 'font-size:5vmin;line-height:1.4');
-    texto('Comparte este link: quien lo abra vuela tu isla y ve tu tiempo', 'font-size:3.5vmin;margin:2vmin 0;opacity:.85');
+    elemento(tarjeta, 'div', '', lineas());
+    elemento(tarjeta, 'div', 'font-size:3.5vmin;margin:2vmin', 'Comparte este link: quien lo abra vuela tu isla y ve tu tiempo');
     let compartir = boton(tarjeta, 'Compartir', async () => {
       try {
         await navigator.share({ url: link }); // el menú de compartir del teléfono
@@ -107,12 +95,12 @@ let pedirNombre = (centesimas) => {
     marcar();
   };
 
-  // Primera vista: el tiempo y las tres letras, cada una con ▲ y ▼.
+  // Primera vista: el tiempo y las tres letras, cada una con ▲ y ▼ en columna.
   titulo();
-  texto('Tu nombre', '');
-  let fila = elemento(tarjeta, 'div', 'display:flex;justify-content:center;gap:2vmin;margin:1vmin 0');
+  elemento(tarjeta, 'div', '', 'Tu nombre');
+  let fila = elemento(tarjeta, 'div', '');
   letras.map((_, i) => {
-    let columna = elemento(fila, 'div', 'display:flex;flex-direction:column;align-items:center;border-radius:2vmin');
+    let columna = elemento(fila, 'div', 'display:inline-flex;flex-direction:column;margin:0 1vmin');
     boton(columna, '▲', () => cambiar(i, 1));
     filas[i] = elemento(columna, 'b', 'font-size:10vmin');
     boton(columna, '▼', () => cambiar(i, -1));

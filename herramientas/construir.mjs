@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { minify } from 'terser';
-import { revisarCodigo, unirFuentes, armarLink, revisarTecho } from './reglas.mjs';
+import { revisarCodigo, unirFuentes, armarLink, revisarTecho, bitsQR } from './reglas.mjs';
 import { huella, armarLector, huellasDe } from './huella.mjs';
 import { empaquetar } from './empaquetar.mjs';
 
@@ -59,7 +59,7 @@ console.log(`  ${'(total)'.padEnd(12)} estimado ${String(totalEstimado).padStart
 // reglas del link se revisan sobre él (el juego descomprimido ya no pasa por la URL).
 const paquete = empaquetar(juego);
 writeFileSync(ruta('dist/paquete.js'), paquete);
-console.log(`  ${'(comprimido)'.padEnd(12)} paquete ${String(paquete.length).padStart(6)}   (deflate-raw + base64 + descompresor)`);
+console.log(`  ${'(comprimido)'.padEnd(12)} paquete ${String(paquete.length).padStart(6)}   caracteres (deflate-raw en alfanumérico + descompresor)`);
 const malas = revisarCodigo(paquete);
 if (malas.length) errores.push(...malas.slice(0, 5).map((m) => 'regla: ' + m));
 
@@ -70,10 +70,11 @@ writeFileSync(ruta('dist/link.txt'), link);
 const pasado = revisarTecho(link, techo);
 if (pasado) errores.push(pasado);
 
-// 5. El QR: se genera y se lee de vuelta. Si pasa del máximo de un QR, qrencode no puede.
+// 5. El QR: se genera y se lee de vuelta. qrencode elige solo los modos (byte para el código,
+// alfanumérico para los datos). Si pasa del máximo de un QR, no se genera.
 let qr = 'no generado';
-if (bytesQR <= 2953) {
-  const opc = ['-8', '-l', 'L'];
+if (!pasado) {
+  const opc = ['-l', 'L'];
   const filas = execFileSync('qrencode', [...opc, '-m', '0', '-t', 'ASCII', '-o', '-'], { input: link })
     .toString().split('\n').filter(Boolean).length;
   execFileSync('qrencode', [...opc, '-m', '4', '-s', '8', '-o', 'dist/qr.png'], { input: link, cwd: ruta('.') });
@@ -115,7 +116,8 @@ if (oficial && !errores.length && !esOficial) {
 const lector = existsSync(publicado)
   ? `${fmt(readFileSync(publicado).length)} B  (${oficiales.length} huellas oficiales)`
   : 'aún no publicado (usa --oficial)';
-console.log(`\nQR      ${fmt(bytesQR)} / ${fmt(techo)} B  (${Math.round((bytesQR / techo) * 100)} %)  ${qr}`);
+const bits = bitsQR(link), limite = 20 + techo * 8;
+console.log(`\nQR      ${fmt(bits)} / ${fmt(limite)} bits  (${Math.round((bits / limite) * 100)} % de un v40-L; ${fmt(bytesQR)} caracteres)  ${qr}`);
 console.log(`Lector  ${lector}`);
 console.log(`Juego   ${actual[1]}  ${actual.every((h) => oficiales.includes(h)) ? 'oficial' : 'no oficial: solo corre en dist/'}`);
 if (sitio !== cfg.sitio) console.log(`Ojo: el link usa ${sitio}, no el sitio real.`);
