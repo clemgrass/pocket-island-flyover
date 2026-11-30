@@ -6,5 +6,7 @@
   "assets": { "directory": "./sitio" },
   // Explícitos para que wrangler no advierta: el sitio vive en workers.dev y cada PR tiene su vista previa.
   "workers_dev": true,
-  "preview_urls": true
+  "preview_urls": true,
+  // Las ramas que no son main corren `wrangler preview`, que exige este bloque aunque vaya vacío.
+  "previews": {}
 }
