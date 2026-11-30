@@ -3,5 +3,8 @@
 {
   "name": "pif",
   "compatibility_date": "2026-11-30",
-  "assets": { "directory": "./sitio" }
+  "assets": { "directory": "./sitio" },
+  // Explícitos para que wrangler no advierta: el sitio vive en workers.dev y cada PR tiene su vista previa.
+  "workers_dev": true,
+  "preview_urls": true
 }
