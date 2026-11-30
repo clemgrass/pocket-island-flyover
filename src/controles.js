@@ -21,20 +21,29 @@ ondeviceorientation = (e) => {
   }
   let a = (GIRADO ? ROT : screen.orientation.angle) * r;
   let sx = x * Math.cos(a) - y * Math.sin(a), sy = x * Math.sin(a) + y * Math.cos(a);
-  // alabeo: girar el teléfono como un volante; cabeceo: inclinar la parte de arriba hacia adelante
-  SENSOR = [Math.asin(sx), Math.atan2(z, sy)];
+  // alabeo: girar el teléfono como un volante; cabeceo: inclinar la parte de arriba hacia adelante.
+  // Suavizado: cada lectura nueva cuenta un 25 %, así el temblor de la mano no llega al avión.
+  let nuevo = [Math.asin(sx), Math.atan2(z, sy)];
+  SENSOR = SENSOR ? SENSOR.map((v, i) => v + (nuevo[i] - v) * 0.25) : nuevo;
   CENTRO ||= SENSOR;
+};
+
+// Curva de respuesta: zona muerta del 10 % al centro (ir recto es fácil) y cuadrática después
+// (poca inclinación, giro fino; mucha inclinación, giro fuerte).
+let curva = (v) => {
+  let s = Math.max(0, Math.abs(limitar(v)) - 0.1) / 0.9;
+  return Math.sign(v) * s * s;
 };
 
 // El toque que pide el permiso y fija el centro está en inicio.js.
 
 // Las teclas mandan si hay alguna apretada; si no, el teléfono.
-// Sensibilidad: 0,5 rad (~30°) de volante para el giro máximo, 0,4 rad (~23°) para la picada máxima.
+// Sensibilidad: 0,6 rad (~35°) de volante para el giro máximo, 0,5 rad (~29°) para la picada máxima.
 let mandos = () => {
   let giro = ~~TECLAS.KeyD - ~~TECLAS.KeyA, picada = ~~TECLAS.KeyW - ~~TECLAS.KeyS;
   if (SENSOR && CENTRO && !giro && !picada) {
-    giro = (CENTRO[0] - SENSOR[0]) / 0.5;
-    picada = (SENSOR[1] - CENTRO[1]) / 0.4;
+    giro = curva((CENTRO[0] - SENSOR[0]) / 0.6);
+    picada = curva((SENSOR[1] - CENTRO[1]) / 0.5);
   }
   return [limitar(giro), limitar(picada)];
 };

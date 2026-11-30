@@ -24,12 +24,12 @@ let volar = (dt) => {
   // Muy alto, deja de subir.
   if (Y > 0.9) picada = Math.max(picada, 0);
   // El avión se inclina hacia donde gira y la inclinación hace el giro, como uno de verdad.
-  // Más rápido, responde más rápido y gira más: así en picada (lo más entretenido) se apunta
-  // bien. A 3 veces el crucero, la curva queda solo ~40 % más abierta que en crucero.
+  // Más rápido, responde un poco más rápido y gira un poco más: en picada se apunta bien sin que
+  // el avión se ponga nervioso. A 3 veces el crucero, la curva queda ~70 % más abierta que en crucero.
   let rapidez = V / CRUCERO;
-  ALABEO += (giro * 0.9 - ALABEO) * Math.min(1, dt * 3 * rapidez ** 0.5);
-  CABECEO += (-picada * 0.7 - CABECEO) * Math.min(1, dt * 2 * rapidez ** 0.5);
-  RUMBO += ALABEO * rapidez ** 0.7 * dt;
+  ALABEO += (giro * 0.9 - ALABEO) * Math.min(1, dt * 3 * rapidez ** 0.3);
+  CABECEO += (-picada * 0.7 - CABECEO) * Math.min(1, dt * 2 * rapidez ** 0.3);
+  RUMBO += ALABEO * rapidez ** 0.5 * dt;
   // La velocidad se conserva, como en un delfín: la picada acelera (hasta 3,2 veces el crucero),
   // y esa velocidad dura varios segundos (sobre el crucero se pierde lento, 0,12 por segundo de
   // la diferencia). Al subir, el impulso se gasta en altura. Bajo el crucero, el motor recupera
