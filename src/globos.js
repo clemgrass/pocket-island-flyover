@@ -9,23 +9,23 @@ export let ubicarGlobos = (s) =>
     return [x, Math.max(altura(x, z, s), 0) + 0.03 + azar(i, 3, s) * 0.15, z];
   });
 
-// Esfera de radio 1 en triángulos (8 × 8 celdas): en una esfera, posición y normal son el mismo vector.
+// Esfera de radio 1 en triángulos (5 × 5 celdas): en una esfera, posición y normal son el mismo vector.
 let ESFERA = [];
-rejilla(8, (i, j) => {
-  let t = (i * Math.PI) / 8, f = (j * Math.PI) / 4;
+rejilla(5, (i, j) => {
+  let t = (i * Math.PI) / 5, f = (j * Math.PI) / 2.5;
   ESFERA.push([Math.sin(t) * Math.cos(f), Math.cos(t), Math.sin(t) * Math.sin(f)]);
 });
 
 // Cada cuadro: revienta los que el avión toca y dibuja los que quedan.
 // Se ven de radio 0,007 pero revientan a 0,014: más fáciles de chocar de lo que parecen.
-let globos = (t) => {
-  CONTADOR.textContent = '🎈 ' + GLOBOS.filter((g) => g[3]).length + '/16';
-  GLOBOS.map((g, i) => {
+let globos = () => {
+  // (El emoji del contador y el flotar de los globos se sacaron para caber.)
+  CONTADOR.textContent = GLOBOS.filter((g) => g[3]).length + '/16';
+  GLOBOS.map((g) => {
     if (g[3]) return; // reventado
     let [x, y, z] = g;
-    y += Math.sin(t + i) * 0.001; // flota
     if (Math.hypot(X - x, Y - y, Z - z) < 0.014) return pop((g[3] = 1));
-    // un color distinto por globo, repartido en el círculo de colores
-    dibujar(ESFERA.flatMap((p) => [x + p[0] * 0.007, y + p[1] * 0.007, z + p[2] * 0.007, ...p]), 4, ...[0, 2, 4].map((c) => 0.55 + 0.45 * Math.cos(i * 2.4 + c)));
+    // todos amarillos (un color por globo se sacó para caber)
+    dibujar(ESFERA.flatMap((p) => [x + p[0] * 0.007, y + p[1] * 0.007, z + p[2] * 0.007, ...p]), 4, 1, 0.75, 0.2);
   });
 };

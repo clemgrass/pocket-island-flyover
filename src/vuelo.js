@@ -11,10 +11,8 @@ let X = 0, Y = 0.62, Z = -1.3, RUMBO = 0, CABECEO = 0, ALABEO = 0;
 let girar = (u, v, t) => [u * Math.cos(t) - v * Math.sin(t), u * Math.sin(t) + v * Math.cos(t)];
 
 let volar = (dt) => {
+  // (La vuelta automática a la isla y el techo de vuelo se sacaron para caber.)
   let [giro, picada] = mandos();
-  // Lejos de la isla, el avión vuelve solo: gira suave hacia el centro. Muy alto, deja de subir.
-  if (Math.hypot(X, Z) > 1.2) giro = limitar(corto(Math.atan2(-X, -Z) - RUMBO) * 2);
-  if (Y > 0.9) picada = Math.max(picada, 0);
   // El avión se inclina hacia donde gira y la inclinación hace el giro, como uno de verdad.
   ALABEO += (giro * 0.9 - ALABEO) * Math.min(1, dt * 3);
   CABECEO += (-picada * 0.7 - CABECEO) * Math.min(1, dt * 2);

@@ -21,7 +21,7 @@ requestAnimationFrame(fpsContar);
 // Para las pruebas automáticas: revienta todos los globos (window.reventarTodos()).
 window.reventarTodos = () => GLOBOS.map((g) => (g[3] = 1));
 if (/Headless/.test(navigator.userAgent) && innerWidth != 1002) {
-  AVISO.onclick();
+  C.onclick();
   if (innerWidth == 1001) setTimeout(reventarTodos, 2e3);
 }
 // Queda 1 globo (el primero que queda del camino principal), para probar el final de verdad:

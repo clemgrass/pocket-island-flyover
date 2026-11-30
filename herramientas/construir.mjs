@@ -22,7 +22,8 @@ const oficial = process.argv.includes('--oficial');
 const dev = process.argv.includes('--dev');
 const errores = [];
 
-// ascii_only: terser escribe las tildes de los textos como \xNN, así el código queda ASCII.
+// ascii_only: los caracteres no ASCII van escapados (\u{...}). Se probó sin escapar (el juego va
+// comprimido y se lee como UTF-8) y comprimió peor.
 const OPCIONES = {
   ecma: 2020,
   toplevel: true,

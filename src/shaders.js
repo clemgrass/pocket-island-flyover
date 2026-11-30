@@ -23,29 +23,19 @@ let VERTICES = glsl`
     gl_Position = vec4(q.x * a.w / c.w, q.y * a.w, q.z - .02, q.z);
   }`;
 
-// Fragmentos. g: color del pasto (sale de la semilla); k: color fijo para el avión y el viento
-// (0 = terreno). l es el sol, bajo (~20° sobre el horizonte) y ya normalizado; luz simple
+// Fragmentos. k: color fijo para el avión, su sombra y los globos (0 = terreno). l es el sol, bajo (~20° sobre el horizonte) y ya normalizado; luz simple
 // (la luz tibia y la sombra fresca del atardecer se sacaron para caber).
 // (El brillo del agua y la niebla se cortaron para caber en el QR, en el orden de CONCEPTO.md.)
 let FRAGMENTOS = glsl`
   precision mediump float;
   varying vec3 P, N;
-  uniform vec3 g, k;
+  uniform vec3 k;
   void main() {
-    vec3 l = vec3(.77, .33, .55), C;
-    float h = P.y;
-    if (k.x > 0.) {
-      // avión y globos: su color, con luz por las dos caras
-      C = k * (.5 + .6 * abs(dot(N, l)));
-    } else if (h < 0.) {
-      // agua: turquesa en la orilla, azul en lo hondo
-      C = mix(vec3(.1, .5, .55), vec3(0, .15, .3), min(-h * 20., 1.));
-    } else {
-      // arena, pasto, roca en las pendientes y lo alto, nieve en las cumbres
-      C = mix(vec3(.9, .8, .5), g, smoothstep(.004, .015, h));
-      C = mix(C, vec3(.45, .4, .35), min(smoothstep(.8, .6, N.y) + smoothstep(.16, .24, h), 1.));
-      C = mix(C, vec3(1), smoothstep(.26, .3, h));
-      C *= .5 + .6 * max(dot(N, l), 0.);
-    }
-    gl_FragColor = vec4(C, 1);
+    // el color: el del avión o los globos; si no, agua (turquesa en la orilla, azul en lo
+    // hondo) o pasto con nieve en las cumbres (la arena y la roca se sacaron para caber)
+    vec3 C = k.x > 0. ? k
+      : P.y < 0. ? mix(vec3(.2, .7, .75), vec3(0, .25, .45), min(-P.y * 20., 1.))
+      : mix(vec3(.3, .55, .2), vec3(1), smoothstep(.26, .3, P.y));
+    // una sola luz para todo: el sol, bajo (~20° sobre el horizonte), ya normalizado
+    gl_FragColor = vec4(C * (.5 + .6 * max(dot(N, vec3(.77, .33, .55)), 0.)), 1);
   }`;

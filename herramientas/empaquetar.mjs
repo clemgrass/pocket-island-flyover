@@ -21,8 +21,8 @@ export const empaquetar = (juego) => {
   // El descompresor: cada 3 caracteres, 2 bytes; corta al largo real; descomprime y ejecuta.
   // Va en modo byte del QR (lo caro), así que cada carácter cuenta.
   return (
-    `for(a="${A44}",d="${datos}",b=[],f=i=>a.indexOf(d[i]),i=0;i<d.length;i+=3)n=f(i)+f(i+1)*44+f(i+2)*1936,b.push(n>>8,n&255);b.length=${bytes.length};` +
+    `for(a="${A44}",d="${datos}",b=[],f=i=>a.indexOf(d[i]),i=0;d[i];i+=3)n=f(i)+f(i+1)*44+f(i+2)*1936,b.push(n>>8,n&255);b.length=${bytes.length};` +
     `new Response(new Response(new Uint8Array(b)).body.pipeThrough(new DecompressionStream("deflate-raw"))).text()` +
-    `.then(t=>document.body.append(Object.assign(document.createElement("script"),{text:t})))`
+    `.then(t=>(s=document.createElement("script"),s.text=t,document.body.append(s)))`
   );
 };

@@ -1,13 +1,10 @@
 // La isla sale de una semilla de 32 bits. Coordenadas: la isla cabe en el radio 1; el mar sigue hasta 31.
 // En todo el juego se usa let y no const: terser no los cambia y let pesa 2 bytes menos.
 
-export let semillaAlAzar = () => (Math.random() * 2 ** 32) >>> 0;
+export let semillaAlAzar = () => (Math.random() * 1e9) | 0;
 
-// v entre -m y m (por defecto, entre -1 y 1).
-export let limitar = (v, m = 1) => Math.max(-m, Math.min(m, v));
-
-// Un ángulo llevado a entre -π y π: el giro más corto.
-export let corto = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+// v entre -1 y 1.
+export let limitar = (v) => Math.max(-1, Math.min(1, v));
 
 // Una rejilla de n × n celdas, dos triángulos por celda: llama a f con cada vértice (i, j).
 // La usan la malla de la isla y la esfera de los globos.

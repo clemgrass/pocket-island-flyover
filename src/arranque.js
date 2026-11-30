@@ -2,9 +2,8 @@
 // La página del lector no trae nada: título y estilos los pone el juego (por CSSOM, lo único que deja la CSP).
 // Va al final: es lo único que corre al cargar, y usa todo lo de antes.
 
-// La caja a pantalla completa, con el estilo de texto del contador. El canvas mide lo mismo que
-// la ventana. (El giro de 90° con la rotación bloqueada se sacó para caber: la página gira sola.)
-CAJA.style.cssText = 'font:5vmin system-ui;color:#fff;text-shadow:0 0 1vmin #0009;position:fixed;inset:0';
+// El canvas mide lo mismo que la ventana. (El giro de 90° con la rotación bloqueada se sacó
+// para caber: la página gira sola.)
 onresize = () => gl.viewport(0, 0, (C.width = innerWidth), (C.height = innerHeight));
 onresize();
 
@@ -22,7 +21,7 @@ let PROGRAMA = gl.createProgram();
 gl.linkProgram(PROGRAMA);
 gl.useProgram(PROGRAMA);
 gl.enable(2929); // prueba de profundidad
-gl.clearColor(0.95, 0.87, 0.74, 1); // el cielo de casi atardecer
+gl.clearColor(1, 0.9, 0.8, 1); // el cielo, un crema de casi atardecer
 
 // Cada escaneo, una isla al azar. La isla se sube una vez a su buffer; lo que se mueve (avión,
 // globos, viento) se sube a otro en cada cuadro.
@@ -42,9 +41,6 @@ let dibujar = (datos, modo, ...color) => {
   gl.drawArrays(modo, 0, (datos || MALLA).length / 6);
 };
 
-// El color del pasto también sale de la semilla: de verde seco a verde intenso.
-U('g', 0.2 + (SEMILLA & 7) / 40, 0.45 + ((SEMILLA >> 3) & 7) / 50, 0.15);
-
 let ANTES = 0;
 let cuadro = (t) => {
   requestAnimationFrame(cuadro);
@@ -58,6 +54,6 @@ let cuadro = (t) => {
   let avion = avionEnElMundo();
   dibujar(avion, 4, 0.9, 0.2, 0.15);
   dibujar(sombra(avion), 4, 0.05, 0.1, 0.1);
-  globos(t);
+  globos();
 };
 requestAnimationFrame(cuadro);

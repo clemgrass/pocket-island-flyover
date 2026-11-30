@@ -1,13 +1,11 @@
-// El avión: 8 triángulos en sus propias coordenadas (x a la derecha, y arriba, z adelante), en
+// El avión: 4 triángulos en sus propias coordenadas (x a la derecha, y arriba, z adelante), en
 // unidades de 1/6000. Las alas suben un poco hacia las puntas (en V): desde atrás se leen como avión.
 // Cada número va como un carácter (su código menos 80): más corto que una lista de números.
-//   "8SSPPSPPJ" "8SSPPJ8SJ"  ala izquierda   (-24,3,3  0,0,3  0,0,-6 · -24,3,3  0,0,-6  -24,3,-6)
-//   "hSSPPSPPJ" "hSSPPJhSJ"  ala derecha     (lo mismo con x = 24)
-//   "PP`LPBTPB"              fuselaje plano  (0,0,16  -4,0,-14  4,0,-14)
-//   "PP`PUDPMJ"              fuselaje de canto (0,0,16  0,5,-12  0,-3,-6)
-//   "PPHPY@PP@"              timón de cola   (0,0,-8  0,9,-16  0,0,-16)
-//   "FPEZPEPP@"              estabilizador   (-10,0,-11  10,0,-11  0,0,-16)
-let MODELO = [...'8SSPPSPPJ8SSPPJ8SJhSSPPSPPJhSSPPJhSJPP`LPBTPBPP`PUDPMJPPHPY@PP@FPEZPEPP@'].map((c) => c.charCodeAt() - 80);
+//   "8SNPPTPPJ"  ala izquierda             (-24,3,-2  0,0,4  0,0,-6)
+//   "hSNPPTPPJ"  ala derecha               (24,3,-2  0,0,4  0,0,-6)
+//   "PP`PY@PP@"  fuselaje y timón de cola  (0,0,16  0,9,-16  0,0,-16)
+//   "FPEZPEPP@"  estabilizador             (-10,0,-11  10,0,-11  0,0,-16)
+let MODELO = [...'8SNPPTPPJhSNPPTPPJPP`PY@PP@FPEZPEPP@'].map((c) => c.charCodeAt() - 80);
 
 // Gira un punto del avión como el avión: alabeo, cabeceo y rumbo (al revés que la cámara).
 let comoElAvion = (x, y, z) => {
