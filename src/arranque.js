@@ -33,6 +33,7 @@ gl.clearColor(0.95, 0.87, 0.74, 1); // el cielo de casi atardecer (el mismo colo
 // Cada vértice son 6 números (posición y normal), 24 bytes; p y n en el shader.
 let SEMILLA = semillaAlAzar();
 let MALLA = malla(160, SEMILLA);
+let GLOBOS = ubicarGlobos(SEMILLA);
 let ISLA = gl.createBuffer(), MOVIL = gl.createBuffer();
 gl.bindBuffer(34962, ISLA);
 gl.bufferData(34962, MALLA, 35044);
@@ -72,6 +73,7 @@ let cuadro = (t) => {
   let avion = avionEnElMundo();
   dibujarMovil(avion, 4, 0.9, 0.2, 0.15);
   dibujarMovil(sombra(avion), 4, 0.05, 0.1, 0.1);
+  globos(t);
   let viento = lineasDeViento();
   if (viento.length) dibujarMovil(viento, 1, 1, 1, 1);
 };

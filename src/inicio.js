@@ -15,6 +15,7 @@ CAJA.append(AVISO);
 // Cada toque (también en pleno vuelo) pide el permiso y vuelve a fijar el centro.
 AVISO.onclick = C.onclick = () => {
   DeviceOrientationEvent.requestPermission?.();
+  AUDIO ||= new AudioContext(); // el sonido también necesita este toque
   CENTRO = 0;
   VOLANDO = 1;
   AVISO.remove();
