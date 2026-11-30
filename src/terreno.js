@@ -1,16 +1,21 @@
 // La isla sale de una semilla de 32 bits. Coordenadas: la isla cabe en el radio 1; el mar sigue hasta 31.
 // En todo el juego se usa let y no const: terser no los cambia y let pesa 2 bytes menos.
 
-export let semillaAlAzar = () => (Math.random() * 2 ** 32) >>> 0;
+export let semillaAlAzar = () => (Math.random() * 1e9) | 0;
 
-// v entre -m y m (por defecto, entre -1 y 1).
-export let limitar = (v, m = 1) => Math.max(-m, Math.min(m, v));
+// v entre -1 y 1.
+export let limitar = (v) => Math.max(-1, Math.min(1, v));
 
-// Un número fijo en [0, 1) para cada esquina (i, j) de la grilla y cada semilla.
+// Una rejilla de n × n celdas, dos triángulos por celda: llama a f con cada vértice (i, j).
+// La usan la malla de la isla y la esfera de los globos.
+export let rejilla = (n, f) => {
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) f(i, j), f(i + 1, j), f(i, j + 1), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1);
+};
+
+// Un número fijo en [0, 1) para cada esquina (i, j) de la grilla y cada semilla: una sola
+// multiplicación y un desplazamiento (más corto que un hash completo; alcanza para el ruido).
 export let azar = (i, j, s) => {
-  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ s;
-  h = Math.imul(h ^ (h >>> 15), 2246822519);
-  h = Math.imul(h ^ (h >>> 13), 3266489917);
+  let h = Math.imul((i * 374761393 + j * 668265263) ^ s, 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32;
 };
 
@@ -23,18 +28,13 @@ let ruido = (x, z, s) => {
   return a + (b - a) * u + (c - a) * v + (a - b - c + azar(i + 1, j + 1, s)) * u * v;
 };
 
-// El centro de la montaña: un punto del cuadrado de ±0,3 que elige la semilla.
-export let montana = (s) => [azar(99, 0, s) * 0.6 - 0.3, azar(0, 99, s) * 0.6 - 0.3];
-
 // La altura de la isla en (x, z):
 // - cinco octavas de ruido, cada una el doble de fina y la mitad de alta;
 // - hundidas hacia el borde: desde el radio 1 todo queda bajo el mar;
-// - más la montaña altísima: una campana de 0,5 de alto y ancho medio (w = 0,02) en su centro.
-//   El ruido de encima le pone las quebradas.
+// - más la montaña altísima: una campana de 0,5 de alto y ancho medio (w = 0,02) centrada en un
+//   punto del cuadrado de ±0,3 que elige la semilla. El ruido de encima le pone las quebradas.
 export let altura = (x, z, s) => {
-  let [X, Z] = montana(s), h = 0;
-  X -= x;
-  Z -= z;
+  let X = x - azar(99, 0, s) * 0.6 + 0.3, Z = z - azar(0, 99, s) * 0.6 + 0.3, h = 0;
   for (let o = 0; o < 5; o++) h += ruido(x * 3 * 2 ** o, z * 3 * 2 ** o, s + o) / 2 ** o;
   return h * 0.2 * (1 - Math.hypot(x, z)) - 0.04 + 0.5 * Math.exp(-(X * X + Z * Z) / 0.02);
 };
@@ -45,7 +45,7 @@ export let altura = (x, z, s) => {
 // lejano, que es plano. Así el agua llega hasta el horizonte sin gastar vértices.
 export let malla = (n, s) => {
   let m = [];
-  let v = (i, j) => {
+  rejilla(n, (i, j) => {
     let x = (i * 2) / n - 1, z = (j * 2) / n - 1;
     x += 30 * x ** 15;
     z += 30 * z ** 15;
@@ -53,7 +53,6 @@ export let malla = (n, s) => {
     let nz = altura(x, z - 0.001, s) - altura(x, z + 0.001, s);
     let l = Math.hypot(nx, 0.002, nz);
     m.push(x, altura(x, z, s), z, nx / l, 0.002 / l, nz / l);
-  };
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) v(i, j), v(i + 1, j), v(i, j + 1), v(i + 1, j), v(i + 1, j + 1), v(i, j + 1);
+  });
   return new Float32Array(m);
 };

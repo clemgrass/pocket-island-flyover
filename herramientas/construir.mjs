@@ -8,8 +8,9 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { minify } from 'terser';
-import { revisarCodigo, unirFuentes, armarLink, revisarTecho } from './reglas.mjs';
+import { revisarCodigo, unirFuentes, armarLink, revisarTecho, bitsQR } from './reglas.mjs';
 import { huella, armarLector, huellasDe } from './huella.mjs';
+import { empaquetar } from './empaquetar.mjs';
 
 const ruta = (p) => new URL('../' + p, import.meta.url);
 const fmt = (n) => n.toLocaleString('es-CL');
@@ -21,7 +22,8 @@ const oficial = process.argv.includes('--oficial');
 const dev = process.argv.includes('--dev');
 const errores = [];
 
-// ascii_only: terser escribe las tildes de los textos como \xNN, así el código queda ASCII.
+// ascii_only: los caracteres no ASCII van escapados (\u{...}). Se probó sin escapar (el juego va
+// comprimido y se lee como UTF-8) y comprimió peor.
 const OPCIONES = {
   ecma: 2020,
   toplevel: true,
@@ -54,21 +56,26 @@ for (const [i, p] of partes.entries()) {
 }
 console.log(`  ${'(total)'.padEnd(12)} estimado ${String(totalEstimado).padStart(5)}   juego ${String(juego.length).padStart(6)}`);
 
-// 3. Reglas del código crudo en el #.
-const malas = revisarCodigo(juego);
+// 3. El paquete: el juego comprimido y su descompresor. Es lo que viaja en el #, así que las
+// reglas del link se revisan sobre él (el juego descomprimido ya no pasa por la URL).
+const paquete = empaquetar(juego);
+writeFileSync(ruta('dist/paquete.js'), paquete);
+console.log(`  ${'(comprimido)'.padEnd(12)} paquete ${String(paquete.length).padStart(6)}   caracteres (deflate-raw en alfanumérico + descompresor)`);
+const malas = revisarCodigo(paquete);
 if (malas.length) errores.push(...malas.slice(0, 5).map((m) => 'regla: ' + m));
 
 // 4. El link y el techo.
-const link = armarLink(sitio, juego);
+const link = armarLink(sitio, paquete);
 const bytesQR = Buffer.byteLength(link);
 writeFileSync(ruta('dist/link.txt'), link);
 const pasado = revisarTecho(link, techo);
 if (pasado) errores.push(pasado);
 
-// 5. El QR: se genera y se lee de vuelta. Si pasa del máximo de un QR, qrencode no puede.
+// 5. El QR: se genera y se lee de vuelta. qrencode elige solo los modos (byte para el código,
+// alfanumérico para los datos). Si pasa del máximo de un QR, no se genera.
 let qr = 'no generado';
-if (bytesQR <= 2953) {
-  const opc = ['-8', '-l', 'L'];
+if (!pasado) {
+  const opc = ['-l', 'L'];
   const filas = execFileSync('qrencode', [...opc, '-m', '0', '-t', 'ASCII', '-o', '-'], { input: link })
     .toString().split('\n').filter(Boolean).length;
   execFileSync('qrencode', [...opc, '-m', '4', '-s', '8', '-o', 'dist/qr.png'], { input: link, cwd: ruta('.') });
@@ -78,16 +85,18 @@ if (bytesQR <= 2953) {
 }
 
 // 6. El lector de desarrollo (dist/index.html): las versiones oficiales más la actual.
+// Cada versión son dos huellas: la del paquete y la del juego que el paquete descomprime.
 const publicado = ruta('sitio/index.html');
 const oficiales = existsSync(publicado) ? huellasDe(readFileSync(publicado, 'utf8')) : [];
-const actual = huella(juego);
-const locales = [...oficiales, actual];
+const actual = [huella(paquete), huella(juego)];
+const locales = [...oficiales, ...actual];
 if (dev) {
   const extra = readFileSync(ruta('herramientas/dev/fps.js'), 'utf8');
   const juegoDev = (await minify(unirFuentes([...fuentes, extra]), OPCIONES)).code;
-  const linkDev = armarLink(sitio, juegoDev);
+  const paqueteDev = empaquetar(juegoDev);
+  const linkDev = armarLink(sitio, paqueteDev);
   writeFileSync(ruta('dist/link-dev.txt'), linkDev);
-  locales.push(huella(juegoDev));
+  locales.push(huella(paqueteDev), huella(juegoDev));
   // El link con fps no cabe en un QR: el celular escanea dist/qr-dev.png, que abre esta página puente.
   const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   const linkUno = linkDev.replace('/#', '/?uno#'); // queda 1 globo, para probar el final
@@ -97,19 +106,21 @@ if (dev) {
 writeFileSync(ruta('dist/index.html'), armarLector(locales));
 
 // 7. Con --oficial, la versión actual entra al lector publicado. Nunca si algo falló.
-if (oficial && !errores.length && !oficiales.includes(actual)) {
+const esOficial = actual.every((h) => oficiales.includes(h));
+if (oficial && !errores.length && !esOficial) {
   mkdirSync(ruta('sitio'), { recursive: true });
-  writeFileSync(publicado, armarLector([...oficiales, actual]));
-  oficiales.push(actual);
+  oficiales.push(...actual);
+  writeFileSync(publicado, armarLector(oficiales));
 }
 
 // 8. Las dos cifras.
 const lector = existsSync(publicado)
-  ? `${fmt(readFileSync(publicado).length)} B  (${oficiales.length} ${oficiales.length === 1 ? 'versión oficial' : 'versiones oficiales'})`
+  ? `${fmt(readFileSync(publicado).length)} B  (${oficiales.length} huellas oficiales)`
   : 'aún no publicado (usa --oficial)';
-console.log(`\nQR      ${fmt(bytesQR)} / ${fmt(techo)} B  (${Math.round((bytesQR / techo) * 100)} %)  ${qr}`);
+const bits = bitsQR(link), limite = 20 + techo * 8;
+console.log(`\nQR      ${fmt(bits)} / ${fmt(limite)} bits  (${Math.round((bits / limite) * 100)} % de un v40-L; ${fmt(bytesQR)} caracteres)  ${qr}`);
 console.log(`Lector  ${lector}`);
-console.log(`Juego   ${actual}  ${oficiales.includes(actual) ? 'oficial' : 'no oficial: solo corre en dist/'}`);
+console.log(`Juego   ${actual[1]}  ${actual.every((h) => oficiales.includes(h)) ? 'oficial' : 'no oficial: solo corre en dist/'}`);
 if (sitio !== cfg.sitio) console.log(`Ojo: el link usa ${sitio}, no el sitio real.`);
 
 if (errores.length) {
