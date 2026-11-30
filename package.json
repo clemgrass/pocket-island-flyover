@@ -1,0 +1,13 @@
+{
+  "name": "pocket-island-flyover",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "construir": "node herramientas/construir.mjs",
+    "test": "node --test",
+    "servir": "python3 -m http.server 8123 --bind 127.0.0.1 --directory dist"
+  },
+  "devDependencies": {
+    "terser": "5.51.4"
+  }
+}

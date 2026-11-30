@@ -1,0 +1,36 @@
+# AGENTS.md
+
+Pocket Island Flyover: juego web 3D que cabe entero en un QR. El concepto está en `CONCEPTO.md` y no se reabre. Si ves una mejora grande, detente y explica beneficios, costos y desventajas.
+
+## Cómo trabajamos
+
+- Español de Chile, tuteo, nunca voseo. Oraciones cortas, lo importante primero.
+- Interfaz, código, comentarios y README en español; además `README.en.md` en inglés.
+- Una tarea a la vez (lista en `AVANCE.md`). Al terminar: evidencia (comando y salida, capturas o video) y esperar aprobación. Un plan aprobado no aprueba el código.
+- Dudas menores: decide y cuéntalo. Grandes: pregunta con una recomendación.
+- Editar con las herramientas de edición, no con scripts de shell.
+- Instalar lo hace el autor: dale el comando listo con `!` adelante. Versiones exactas, verificadas en la documentación oficial y con 7 días o más de publicadas. Mientras menos herramientas, mejor.
+- Git: nunca en `main`; rama y PR. Conventional Commits, tipo en inglés y descripción en español. Push al final de la tarea, después de verificar. Mostrar título y cuerpo del PR antes de crearlo.
+- `AVANCE.md` al día: lo hecho y el próximo paso concreto.
+
+## Lo que el código no dice
+
+- **Volar tiene que sentirse bien.** Entre bytes y sensación de vuelo, gana el vuelo.
+- **Techo del QR: 2.953 bytes** (v40, corrección L), medido en la tarea 1 con iPhone desde un monitor. En el CV el QR va a 5 cm o más. Android sin probar.
+- Todo el juego viaja en el QR, incluido cualquier descompresor. El lector (`sitio/index.html`) solo deshace los escapes de la URL y crea el script; la CSP verifica la huella. Nunca descomprime ni aporta nada al juego.
+- Siempre dos cifras: bytes del QR y bytes del lector. `npm run construir` las mide y falla si el QR pasa el techo.
+- Antes de escribir una parte, anota su peso estimado en `presupuesto.json`; después, el medido. Si se pasa, avisa antes de seguir. Si no cabe, se corta en el orden de `CONCEPTO.md`.
+- El juego no tiene dependencias. Las herramientas de build no cuentan en el peso.
+- El código del juego es ASCII imprimible: sin `#`, sin saltos de línea, y nunca `%` seguido de un hexadecimal o de `u`. Las tildes las escapa terser (`ascii_only`). `construir` lo revisa.
+- Link del QR: `https://<sitio>/#<juego>`. Link del desafío: `https://<sitio>/#<juego>#<semilla><récords>`. Semilla y récords de 6 caracteres base64url cada uno; máximo 5 récords.
+- TDD (`npm test`, con `node --test`) para la lógica pura: semilla y terreno, ubicación de los globos, reloj, link (semilla y tabla) y huella del lector. Los tests no viajan en el QR. El dibujo y el vuelo se prueban en el navegador y en el iPhone.
+- Probar en el celular: `npm run servir` y `tailscale serve --bg 8123`, y abrir `https://<máquina>.<tailnet>.ts.net/` (HTTPS, que exige el sensor). Apagar con `tailscale serve --https=443 off`.
+
+## Herramientas
+
+- Node 26: corre el build y los tests, sin instalar nada más.
+- terser 5.51.4: minifica; es lo único que se instala.
+- qrencode 4.1.1: genera el QR (del sistema).
+- zbarimg 0.23.95: lee el QR de vuelta para verificar que salió idéntico (del sistema).
+- python3 `http.server`: servidor local, ya instalado.
+- Tailscale: HTTPS al celular sin publicar nada.
