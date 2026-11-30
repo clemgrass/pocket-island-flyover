@@ -5,8 +5,6 @@ let TECLAS = {};
 onkeydown = (e) => (TECLAS[e.code] = 1);
 onkeyup = (e) => (TECLAS[e.code] = 0);
 
-let limitar = (v) => Math.max(-1, Math.min(1, v));
-
 // Inclinación. Con beta y gamma se calcula hacia dónde queda "arriba" visto desde el teléfono,
 // y se pasa a los ejes de la pantalla (que puede estar girada). Así no importa cómo lo sostengas.
 // SENSOR: [alabeo, cabeceo] del teléfono; CENTRO: los mismos en la posición cómoda de cada uno.

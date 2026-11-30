@@ -6,9 +6,9 @@
 - [x] **0. El piso.** AGENTS.md, presupuesto, `npm run construir`, repo y PR #1.
 - [x] **1. El lector.** Huella vía CSP, sin red, probado en Safari del iPhone. Publicado en `https://pif.clemgrass.workers.dev/` (PR #2).
 - [x] **2. La isla.** Terreno por semilla, montaña altísima y dibujo en WebGL1, 60 fps en el iPhone (PR #4).
-- [x] **3. El vuelo.** Física, picada, cámara, WASD e inclinación, probado en el iPhone (rama `feat/vuelo`).
+- [x] **3. El vuelo.** Física, picada, cámara, WASD e inclinación, probado en el iPhone (PR #5).
 - [ ] **4. El inicio.** Ya hecho en la tarea 3: horizontal (girado 90° con la rotación bloqueada), permiso y centro al tocar. Falta: despegue suave y qué pasa si se niega el sensor.
-- [ ] **5. Los globos.** Ubicación, choque, pop y sombra.
+- [x] **5. Los globos.** 16 por isla en caminos que bajan, choque generoso, pop, sombra y contador (rama `feat/globos`).
 - [ ] **6. El reloj.** Parte al despegar, se detiene con el último globo, se sigue volando.
 - [ ] **7. La tabla y el desafío.** Tres letras, link con semilla y tabla, compartir.
 - [ ] **8. Achicar y comprimir** (ya no "solo si hace falta": hace falta).
@@ -20,8 +20,8 @@
 
 | | Bytes | Nota |
 |---|---|---|
-| QR | 6.253 / 2.953 | Isla y vuelo, sin achicar ni comprimir (se hace en la tarea 8) |
-| Juego | 6.218 | Isla 2.703 + vuelo, controles, inicio y avión 3.515 |
+| QR | 8.406 / 2.953 | Isla, vuelo y globos, sin achicar ni comprimir (se hace en la tarea 8) |
+| Juego | 8.371 | |
 | Lector | 339 | 1 versión oficial (la provisoria); estimado 340 |
 
 ## Hecho
@@ -50,6 +50,13 @@
   - controles: WASD, e inclinación leída en los ejes de la pantalla con centro calibrado al tocar;
   - inicio: pausa con aviso; con la rotación bloqueada, el juego se gira 90° según el lado del sensor;
   - casi atardecer: sol bajo y tibio, sombras frescas, cielo y niebla crema.
+- **Globos** (rama `feat/globos`):
+  - el avión parte arriba (a la altura de la montaña) y lejos, y ve la isla entera;
+  - se generan 24 (tests): un camino principal de 8 que baja desde la partida para recorrerlo en
+    picada, dos grupos de 4 con la misma lógica a los lados, y 8 sueltos en los espacios más vacíos
+    con altura promedio de media montaña; después la semilla borra 8 al azar y quedan 16;
+  - esferas sin hilo, de radio 0,009, que revientan a 0,017; pop sintetizado; sombra; contador;
+  - en picada el avión responde y gira más (la curva queda ~40 % más abierta, no 3 veces).
 
 ## Decisiones
 
@@ -64,6 +71,9 @@
 - **El build puede pasar el techo mientras se desarrolla;** se escribe compacto y se optimiza todo al final.
 - **La montaña se queda** (138 B): cada isla tiene una cumbre nevada sobre 0,5, tierra adentro.
 - **WebGL1**, no WebGL2 (que exige un `#`). Plano cercano a 0,01 para que los cerros lejanos no parpadeen.
+- **Globos en caminos** (decidido por el autor): reemplaza la regla de "costa y tierra adentro" de
+  `CONCEPTO.md`. 16 globos; el borrado al azar puede tocar cualquier grupo.
+- **Sin ráfagas en la montaña:** se probaron y el autor las sacó.
 
 ## Para tareas futuras
 
@@ -77,5 +87,5 @@
 
 ## Próximo paso
 
-Abrir el PR de `feat/vuelo` (tarea 3). Después, la tarea 4 (lo que falta del inicio) o la 5 (los globos),
-según prefiera el autor.
+Mergear el PR de `feat/globos` (tarea 5). Después, la tarea 6 (el reloj), junto con lo que falta del
+inicio (despegue suave y sensor negado).
