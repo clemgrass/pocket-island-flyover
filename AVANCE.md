@@ -130,8 +130,16 @@
 - Versión oficial publicada en `sitio/index.html` (393 B, 2 huellas; se sacó la provisoria, que
   nunca viajó en un QR). `qr.png` en la raíz es el QR real.
 
+- **Tarea 8 cerrada** (PR #9). El sitio sirve el lector nuevo (393 B, idéntico byte a byte) y el
+  autor escaneó `qr.png` con la cámara del iPhone: el juego corre desde el QR real.
+
 ## Próximo paso
 
-Mergear el PR de `perf/achicar` (tarea 8). Con el merge, Cloudflare publica el lector nuevo:
-escanear `qr.png` (el QR real) con el iPhone para confirmarlo. Después, la tarea 9: el README en
-español y en inglés, con las dos cifras, el lector completo y el homenaje.
+**Tarea 9 (README) y tarea 10 (itch.io): pendientes para otra sesión del autor**, dedicada a
+dejar bonitos GitHub e itch.io. Hay borradores en la rama `docs/readme` (`README.md` y
+`README.en.md`, sin PR): las dos cifras, el lector completo (idéntico al publicado), las pruebas
+de que no hay trampa, cómo cabe y el homenaje en primera persona (revisar que sea la voz del
+autor). Si el juego cambia, actualizar las cifras y el lector con `npm run construir -- --oficial`.
+
+Después, la tarea 11: prueba a mano del QR impreso a 5 cm (idealmente también con un Android).
+La tarea 7 (link de desafío) ya no aplica: se cortó.
