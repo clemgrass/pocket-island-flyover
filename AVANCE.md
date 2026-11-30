@@ -11,17 +11,17 @@
 - [x] **5. Los globos.** 16 por isla en caminos que bajan, choque generoso, pop, sombra y contador (PR #6).
 - [x] **6. El reloj.** Parte al despegar, se detiene con el último globo, se sigue volando; y la velocidad de la picada se conserva (PR #7).
 - [x] **7. La tabla y el desafío.** Tres letras, link con semilla y tabla, compartir; control más estable (rama `feat/tabla`).
-- [ ] **8. Achicar y comprimir** (ya no "solo si hace falta": hace falta).
-- [ ] **9. README** en español y en inglés: las dos cifras, el lector completo y el homenaje.
-- [ ] **10. itch.io.** El juego en el PC y el link al sitio en el celular.
-- [ ] **11. Prueba a mano** del QR impreso y del link de desafío en las apps (idealmente con un Android prestado).
+- [x] **8. Achicar y comprimir.** Cabe en un QR v40-L (96 %), escaneado con el iPhone (PR #9).
+- [x] **9. README** en español y en inglés: el QR, el enlace para jugar en el PC, GIF, las dos cifras, el lector completo, el homenaje, créditos y licencia MIT.
+- [ ] **10. itch.io y v1.0.0** (decidido por el autor): página **sin embeber el juego** (lo cool es escanear), con el QR arriba y un enlace para jugar en el PC con WASD, sin descargas. Release v1.0.0 en GitHub con `qr.png` y el link. Se cierra al publicar.
+- [ ] **11. Prueba a mano** del QR impreso a 5 cm (idealmente con un Android prestado).
 
 ## Cifras
 
 | | Bytes | Nota |
 |---|---|---|
 | QR | 22.617 / 23.644 bits (96 % de un v40-L) | Link de 3.941 caracteres (máximo 4.096) |
-| Juego | ~4.700 B minificado | Comprimido y en alfanumérico: paquete de 3.906 caracteres |
+| Juego | 4.526 B minificado | Comprimido y en alfanumérico: paquete de 3.906 caracteres |
 | Lector | 393 B | 1 versión oficial (2 huellas) |
 
 ## Hecho
@@ -130,8 +130,16 @@
 - Versión oficial publicada en `sitio/index.html` (393 B, 2 huellas; se sacó la provisoria, que
   nunca viajó en un QR). `qr.png` en la raíz es el QR real.
 
+- **Tarea 8 cerrada** (PR #9). El sitio sirve el lector nuevo (393 B, idéntico byte a byte) y el
+  autor escaneó `qr.png` con la cámara del iPhone: el juego corre desde el QR real.
+
 ## Próximo paso
 
-Mergear el PR de `perf/achicar` (tarea 8). Con el merge, Cloudflare publica el lector nuevo:
-escanear `qr.png` (el QR real) con el iPhone para confirmarlo. Después, la tarea 9: el README en
-español y en inglés, con las dos cifras, el lector completo y el homenaje.
+**Tarea 10:** con el merge de la rama `docs/readme`, crear la Release v1.0.0 (`qr.png` y el link)
+y publicar la página de itch (https://cgrassdev.itch.io/pocket-island-flyover). El autor dejó
+para después de la v1 los cambios de vuelo y aspecto que tenía pendientes. Si el juego cambia,
+actualizar las cifras, el lector (`npm run construir -- --oficial`), `qr.png` y el enlace del PC
+de los README (es el link del QR con el paquete escapado como `%XX`).
+
+Después, la tarea 11: prueba a mano del QR impreso a 5 cm (idealmente también con un Android).
+La tarea 7 (link de desafío) ya no aplica: se cortó.
