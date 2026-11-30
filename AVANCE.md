@@ -32,9 +32,23 @@
 - **Cloudflare Workers** con static assets, no Pages (lo que recomienda la documentación).
 - El sitio en `presupuesto.json` es provisorio (35 bytes de prefijo) hasta el deploy.
 
+- **Lector** (rama `feat/lector`): `herramientas/huella.mjs` con tests; `construir` genera el lector de
+  desarrollo (`dist/`) y, con `--oficial`, el publicado (`sitio/index.html`, 339 B; estimado 340).
+  `wrangler.jsonc` para el Worker `pif`. Probado en Chromium, Firefox y Safari del iPhone:
+  - corre el oficial, también con semilla y con `%23`; el alterado y el vacío quedan en blanco;
+  - bloqueados: red y `eval`; permitidos: estilos por CSSOM, WebGL y Web Audio.
+
+## Para tareas futuras
+
+- **Tarea 7:** si el link de desafío se abre en una pestaña donde ya está el juego, Safari solo cambia
+  el `#` y no recarga (pasó en la prueba del lector). El juego tiene que escuchar `hashchange`.
+- **Tarea 2:** el juego pone sus propios estilos por CSSOM (la CSP bloquea `<style>` y atributos
+  `style`), su `<meta viewport>` si lo necesita y su `document.title`; el lector no aporta nada.
+- **Tarea 9 o v1:** la versión provisoria (`src/arranque.js`) es oficial solo para probar el deploy.
+  Se saca del lector cuando salga la v1; ningún QR la lleva.
+
 ## Próximo paso
 
-El autor mergea el PR #1 (https://github.com/clemgrass/pocket-island-flyover/pull/1).
-Luego la tarea 1, el lector, en la rama `feat/lector`: anotar su peso estimado; con TDD, la huella
-y la CSP; el lector en `sitio/index.html`; los pasos 6 y 7 de `construir` (lector de desarrollo
-y `--oficial`); y probar en Safari del iPhone que la CSP bloquea un juego alterado.
+Mergear el PR de `feat/lector`. Después el autor conecta el repo en Cloudflare (Worker `pif`,
+build vacío, deploy `npx wrangler@4.166.0 deploy`, rama `main`) y se verifica el sitio en vivo
+con un QR de `https://pif.clemgrass.workers.dev/`.
