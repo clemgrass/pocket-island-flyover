@@ -1,37 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { altura } from './terreno.js';
-import { todosLosGlobos, ubicarGlobos } from './globos.js';
+import { ubicarGlobos } from './globos.js';
 
 // El avión parte arriba (a la altura de la montaña) y lejos, fuera de la isla, mirando al centro.
 const PARTIDA = [0, 0.62, -1.3];
 const SEMILLAS = [1, 42, 123456, 2 ** 31, 4294967295, 7, 99];
-// Primero se generan 24 con estructura; después la semilla borra 8 al azar y quedan 16.
-const todos = (s) => todosLosGlobos(s, ...PARTIDA);
-const quedan = (s) => ubicarGlobos(s, ...PARTIDA);
-
-test('quedan 16: la semilla borra 8 de los 24 al azar, siempre los mismos para la misma isla', () => {
-  for (const s of SEMILLAS) {
-    const g = quedan(s), t = todos(s).map(String);
-    assert.equal(g.length, 16, `semilla ${s}`);
-    assert.ok(g.every((p) => t.includes(String(p))), `semilla ${s}: un globo que no estaba entre los 24`);
-    assert.deepEqual(quedan(s), g);
-  }
-});
-
-test('los borrados cambian con la isla: no siempre se borran los mismos puestos', () => {
-  const puestos = (s) => { const t = todos(s).map(String); return quedan(s).map((p) => t.indexOf(String(p))).join(); };
-  assert.ok(new Set(SEMILLAS.map(puestos)).size > 1);
-});
-// 24 globos: el camino principal (8), dos grupos de 4 lejos entre sí, y 8 en los espacios vacíos.
+const todos = (s) => ubicarGlobos(s, ...PARTIDA);
+// 16 globos: el camino principal (8) y dos grupos de 4 lejos entre sí.
 const principal = (s) => todos(s).slice(0, 8);
 const grupos = (s) => [todos(s).slice(8, 12), todos(s).slice(12, 16)];
-const sueltos = (s) => todos(s).slice(16);
-const cumbre = (s) => {
-  let h = 0;
-  for (let x = -0.9; x < 0.9; x += 0.01) for (let z = -0.9; z < 0.9; z += 0.01) h = Math.max(h, altura(x, z, s));
-  return h;
-};
 const cada = (f) => SEMILLAS.forEach((s) => todos(s).forEach((g, i) => f(g, s, i)));
 const rumbo = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 const centro = (g) => [0, 1, 2].map((k) => g.reduce((t, p) => t + p[k], 0) / g.length);
@@ -46,30 +24,11 @@ const esCamino = (g, s) => {
   assert.ok(y.slice(1).filter((v, i) => v > y[i] + 0.03).length <= 2, `semilla ${s}: sube demasiadas veces`);
 };
 
-test('cada isla tiene 24 globos: el camino principal, dos grupos de 4 y 8 sueltos', () => {
-  for (const s of SEMILLAS) assert.equal(todos(s).length, 24, `semilla ${s}`);
+test('cada isla tiene 16 globos: el camino principal y dos grupos de 4', () => {
+  for (const s of SEMILLAS) assert.equal(todos(s).length, 16, `semilla ${s}`);
 });
 
-test('los 8 sueltos llenan los espacios vacíos: lejos de todos los demás', () => {
-  for (const s of SEMILLAS) {
-    const g = todos(s);
-    g.slice(16).forEach((a, i) => {
-      const cerca = Math.min(...g.filter((b) => b !== a).map((b) => Math.hypot(a[0] - b[0], a[2] - b[2])));
-      assert.ok(cerca >= 0.15, `semilla ${s}, suelto ${i}: otro globo a ${cerca}`);
-    });
-  }
-});
-
-test('la altura promedio de los 8 sueltos es la mitad de la montaña, con variedad', () => {
-  for (const s of SEMILLAS) {
-    const y = sueltos(s).map((g) => g[1]);
-    const promedio = y.reduce((a, b) => a + b) / 8;
-    assert.ok(Math.abs(promedio - cumbre(s) / 2) < 0.02, `semilla ${s}: promedio ${promedio}, mitad ${cumbre(s) / 2}`);
-    assert.ok(Math.max(...y) - Math.min(...y) > 0.04, `semilla ${s}: todos a la misma altura`);
-  }
-});
-
-test('la misma semilla da los mismos globos (el desafío compara la misma ruta)', () => {
+test('la misma semilla da los mismos globos', () => {
   assert.deepEqual(todos(42), todos(42));
   assert.notDeepEqual(todos(42), todos(43));
 });

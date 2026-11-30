@@ -25,11 +25,12 @@ let camino = (s, k, n, x, y, z) => {
   return globos;
 };
 
-// 24 globos. El camino principal (8) parte desde el avión y se ve entero desde la partida: es
+// 16 globos. El camino principal (8) parte desde el avión y se ve entero desde la partida: es
 // el buen comienzo. Después, dos grupos de 4 con la misma lógica, a los lados de la isla, lejos
 // entre sí: el orden óptimo para reventarlos todos lo descubre cada uno. Si un grupo queda muy
-// cerca de otro globo, se prueba otro lugar. Al final, 8 sueltos en los espacios más vacíos.
-export let todosLosGlobos = (s, x, y, z) => {
+// cerca de otro globo, se prueba otro lugar. (Los 8 sueltos y el borrado al azar se sacaron
+// para caber en el QR.)
+export let ubicarGlobos = (s, x, y, z) => {
   let globos = camino(s, 1, 8, x, y, z);
   for (let lado of [1, -1])
     for (let k = 3; ; k += 2) {
@@ -40,32 +41,7 @@ export let todosLosGlobos = (s, x, y, z) => {
         break;
       }
     }
-  // Los 8 sueltos: cada uno en el punto de la isla más lejos de todos los globos que ya hay.
-  // Su altura promedio es la mitad de la montaña: van en pares, uno sobre y otro bajo esa mitad
-  // a la misma distancia. Solo donde el suelo queda bien bajo la mitad, para que el terreno no
-  // los suba y descuadre el promedio.
-  let mitad = 0;
-  for (x = -0.9; x < 0.9; x += 0.02) for (z = -0.9; z < 0.9; z += 0.02) mitad = Math.max(mitad, altura(x, z, s) / 2);
-  for (let i = 0; i < 8; i++) {
-    let mejor, lejos = 0, d = (azar(i >> 1, 50, s) - 0.5) * 0.16;
-    for (x = -0.9; x < 0.9; x += 0.05)
-      for (z = -0.9; z < 0.9; z += 0.05) {
-        let m = Math.min(...globos.map(([u, , w]) => Math.hypot(u - x, w - z)));
-        if (m > lejos && Math.hypot(x, z) < 0.9 && sueloCerca(x, z, s) < mitad - 0.1) {
-          lejos = m;
-          mejor = [x, mitad + (i & 1 ? -d : d), z];
-        }
-      }
-    globos.push(mejor);
-  }
   return globos;
-};
-
-// Los que se juegan: de los 24, la semilla borra 8 al azar (los 8 de número más bajo) y quedan 16.
-// Así los patrones no son obvios: cada isla deja huecos distintos en los caminos.
-export let ubicarGlobos = (s, x, y, z) => {
-  let n = todosLosGlobos(s, x, y, z).map((g, i) => [azar(i, 60, s), g]), corte = n.map((p) => p[0]).sort((a, b) => a - b)[7];
-  return n.filter((p) => p[0] > corte).map((p) => p[1]);
 };
 
 // Esfera de radio 1 en triángulos (8 × 8 celdas): en una esfera, posición y normal son el mismo vector.
