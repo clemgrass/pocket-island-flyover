@@ -56,10 +56,11 @@ let boton = (padre, texto, accion) => {
 
 // Al terminar, una tarjeta al centro: el tiempo, tres letras al estilo arcade (sin abrir el
 // teclado del celular) y "Listo"; después la tabla y el link del desafío (el mismo juego, la
-// semilla y la tabla). Mientras está abierta, el avión vuela solo. En el teléfono se toca;
-// en el PC, A y D eligen la opción, W y S cambian la letra y Enter aprieta.
+// semilla y la tabla). Mientras está abierta, el juego queda en pausa (no se dibuja: en el
+// teléfono, dibujar detrás de la tarjeta la hacía lenta). En el teléfono se toca; en el PC,
+// A y D eligen la opción, W y S cambian la letra y Enter aprieta.
 let pedirNombre = (centesimas) => {
-  AUTOMATICO = 1;
+  PAUSA = 1;
   let letras = [0, 0, 0], filas = [], sel = 0, opciones;
   let tarjeta = elemento(CAJA, 'div', 'position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;max-width:80%;padding:3vmin 6vmin;border-radius:3vmin;background:rgba(0,0,0,.5);color:white;font:5vmin system-ui;text-align:center;white-space:pre-line');
   let texto = (t, estilo) => (elemento(tarjeta, 'div', estilo).textContent = t);
@@ -100,7 +101,7 @@ let pedirNombre = (centesimas) => {
     opciones = [compartir, boton(tarjeta, 'Seguir volando', () => {
       removeEventListener('keydown', teclado);
       tarjeta.remove();
-      AUTOMATICO = 0;
+      PAUSA = 0;
     })];
     sel = 0;
     marcar();

@@ -11,13 +11,11 @@ let X = 0, Y = 0.62, Z = -1.3, RUMBO = 0, CABECEO = 0, ALABEO = 0, V = CRUCERO, 
 let girar = (u, v, t) => [u * Math.cos(t) - v * Math.sin(t), u * Math.sin(t) + v * Math.cos(t)];
 
 let DESPEGUE = 0; // segundos de vuelo
-let AUTOMATICO = 0; // con la tarjeta del final abierta, el avión vuela solo
 let volar = (dt) => {
   // Despegue suave: en los primeros 3 segundos los mandos entran de a poco, para que el avión
   // vuele recto y tranquilo mientras se siente cómo responde.
-  // En automático: una vuelta tranquila, manteniéndose a 0,4 de altura.
   DESPEGUE += dt;
-  let [giro, picada] = AUTOMATICO ? [0.2, limitar(Y - 0.4)] : mandos().map((v) => v * Math.min(1, DESPEGUE / 3));
+  let [giro, picada] = mandos().map((v) => v * Math.min(1, DESPEGUE / 3));
   // Lejos de la isla, el avión vuelve solo: gira suave hacia el centro.
   if (Math.hypot(X, Z) > 1.2) {
     let d = Math.atan2(-X, -Z) - RUMBO;

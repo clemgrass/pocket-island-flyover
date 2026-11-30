@@ -66,9 +66,11 @@ let dibujarMovil = (datos, modo, ...color) => {
 // Con & y no con %: un % seguido de un dígito se confundiría con un escape de la URL.
 U('g', 0.2 + (SEMILLA & 7) / 40, 0.45 + ((SEMILLA >> 3) & 7) / 50, 0.15);
 
-let ANTES = 0;
+// PAUSA: con la tarjeta del final abierta no se dibuja nada; queda la última imagen.
+let ANTES = 0, PAUSA = 0;
 let cuadro = (t) => {
   requestAnimationFrame(cuadro);
+  if (PAUSA) return;
   t /= 1e3;
   let dt = Math.min(t - ANTES, 0.05); // si la pestaña estuvo oculta, no saltar
   ANTES = t;
