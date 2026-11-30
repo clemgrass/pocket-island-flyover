@@ -3,6 +3,9 @@
 
 export let semillaAlAzar = () => (Math.random() * 2 ** 32) >>> 0;
 
+// v entre -m y m (por defecto, entre -1 y 1).
+export let limitar = (v, m = 1) => Math.max(-m, Math.min(m, v));
+
 // Un número fijo en [0, 1) para cada esquina (i, j) de la grilla y cada semilla.
 export let azar = (i, j, s) => {
   let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ s;
