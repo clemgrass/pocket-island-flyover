@@ -116,8 +116,15 @@
   camino de 8 y dos grupos de 4); **todo el texto en pantalla** (el inicio es un velo que se toca;
   quedan solo el reloj y el contador).
 - Avance: 266 % → 212 % (alfanumérico) → 165 % (cortes del concepto) → 158 % (generador) →
-  153 % (achicar) → **145 %** (sin textos).
-- Sin la niebla, el horizonte queda como una línea dura entre el mar oscuro y el cielo.
+  153 % (achicar) → 145 % (sin textos) → 123 % (volar tranquilo, sin reloj) → 111 % (sin giro
+  de 90°, luz simple, sin despegue suave ni suavizado) → 105 % (detalles) → **100 %: cabe en
+  un QR v40-L** (23.591 / 23.644 bits), leído de vuelta idéntico.
+- Cambio de alcance (decidido por el autor): el juego es **volar tranquilo y explorar**. Avión más
+  chico y lento, sin reloj, 16 globos al azar sobre la isla, solo el contador "n/16".
+- Defectos visibles conocidos: sin niebla, el horizonte es una línea dura; con una sola luz, el
+  agua muestra vetas del fondo del mar que convergen al horizonte.
+- Falta: probar el QR real en el iPhone; `--oficial` (sacar la versión provisoria del lector);
+  deploy; README.
 
 ## Próximo paso
 
