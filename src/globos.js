@@ -30,7 +30,7 @@ let camino = (s, k, n, x, y, z) => {
 // el buen comienzo. Después, dos grupos de 4 con la misma lógica, a los lados de la isla, lejos
 // entre sí: el orden óptimo para reventarlos todos lo descubre cada uno. Si un grupo queda muy
 // cerca de otro globo, se prueba otro lugar. Al final, 8 sueltos en los espacios más vacíos.
-export let ubicarGlobos = (s, x, y, z) => {
+export let todosLosGlobos = (s, x, y, z) => {
   let globos = camino(s, 1, 8, x, y, z);
   for (let lado of [1, -1])
     for (let k = 3; ; k += 2) {
@@ -62,6 +62,13 @@ export let ubicarGlobos = (s, x, y, z) => {
   return globos;
 };
 
+// Los que se juegan: de los 24, la semilla borra 8 al azar (los 8 de número más bajo) y quedan 16.
+// Así los patrones no son obvios: cada isla deja huecos distintos en los caminos.
+export let ubicarGlobos = (s, x, y, z) => {
+  let n = todosLosGlobos(s, x, y, z).map((g, i) => [azar(i, 60, s), g]), corte = n.map((p) => p[0]).sort((a, b) => a - b)[7];
+  return n.filter((p) => p[0] > corte).map((p) => p[1]);
+};
+
 // Esfera de radio 1 en triángulos (8 × 8 celdas): en una esfera, posición y normal son el mismo vector.
 let ESFERA = [];
 for (let i = 0; i < 8; i++)
@@ -74,6 +81,7 @@ for (let i = 0; i < 8; i++)
 // Cada cuadro: revienta los que el avión toca y dibuja los que quedan, con su sombra.
 // Se ven de radio 0,009 pero revientan a 0,017: más fáciles de chocar de lo que parecen.
 let globos = (t) => {
+  CONTADOR.textContent = '🎈 ' + GLOBOS.filter((g) => g[3]).length + '/' + GLOBOS.length;
   GLOBOS.map((g, i) => {
     if (g[3]) return; // reventado
     let [x, y, z] = g;

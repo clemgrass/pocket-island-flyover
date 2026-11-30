@@ -1,12 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { altura } from './terreno.js';
-import { ubicarGlobos } from './globos.js';
+import { todosLosGlobos, ubicarGlobos } from './globos.js';
 
 // El avión parte arriba (a la altura de la montaña) y lejos, fuera de la isla, mirando al centro.
 const PARTIDA = [0, 0.62, -1.3];
 const SEMILLAS = [1, 42, 123456, 2 ** 31, 4294967295, 7, 99];
-const todos = (s) => ubicarGlobos(s, ...PARTIDA);
+// Primero se generan 24 con estructura; después la semilla borra 8 al azar y quedan 16.
+const todos = (s) => todosLosGlobos(s, ...PARTIDA);
+const quedan = (s) => ubicarGlobos(s, ...PARTIDA);
+
+test('quedan 16: la semilla borra 8 de los 24 al azar, siempre los mismos para la misma isla', () => {
+  for (const s of SEMILLAS) {
+    const g = quedan(s), t = todos(s).map(String);
+    assert.equal(g.length, 16, `semilla ${s}`);
+    assert.ok(g.every((p) => t.includes(String(p))), `semilla ${s}: un globo que no estaba entre los 24`);
+    assert.deepEqual(quedan(s), g);
+  }
+});
+
+test('los borrados cambian con la isla: no siempre se borran los mismos puestos', () => {
+  const puestos = (s) => { const t = todos(s).map(String); return quedan(s).map((p) => t.indexOf(String(p))).join(); };
+  assert.ok(new Set(SEMILLAS.map(puestos)).size > 1);
+});
 // 24 globos: el camino principal (8), dos grupos de 4 lejos entre sí, y 8 en los espacios vacíos.
 const principal = (s) => todos(s).slice(0, 8);
 const grupos = (s) => [todos(s).slice(8, 12), todos(s).slice(12, 16)];

@@ -23,13 +23,18 @@ let ruido = (x, z, s) => {
   return a + (b - a) * u + (c - a) * v + (a - b - c + azar(i + 1, j + 1, s)) * u * v;
 };
 
+// El centro de la montaña: un punto del cuadrado de ±0,3 que elige la semilla.
+export let montana = (s) => [azar(99, 0, s) * 0.6 - 0.3, azar(0, 99, s) * 0.6 - 0.3];
+
 // La altura de la isla en (x, z):
 // - cinco octavas de ruido, cada una el doble de fina y la mitad de alta;
 // - hundidas hacia el borde: desde el radio 1 todo queda bajo el mar;
-// - más la montaña altísima: una campana de 0,5 de alto y ancho medio (w = 0,02), en un punto
-//   del cuadrado de ±0,3 que elige la semilla. El ruido de encima le pone las quebradas.
+// - más la montaña altísima: una campana de 0,5 de alto y ancho medio (w = 0,02) en su centro.
+//   El ruido de encima le pone las quebradas.
 export let altura = (x, z, s) => {
-  let h = 0, X = x - azar(99, 0, s) * 0.6 + 0.3, Z = z - azar(0, 99, s) * 0.6 + 0.3;
+  let [X, Z] = montana(s), h = 0;
+  X -= x;
+  Z -= z;
   for (let o = 0; o < 5; o++) h += ruido(x * 3 * 2 ** o, z * 3 * 2 ** o, s + o) / 2 ** o;
   return h * 0.2 * (1 - Math.hypot(x, z)) - 0.04 + 0.5 * Math.exp(-(X * X + Z * Z) / 0.02);
 };
