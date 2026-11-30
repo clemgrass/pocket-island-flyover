@@ -3,10 +3,10 @@
   "sitio": "https://pif.clemgrass.workers.dev/",
   "lector": { "estimado": 340, "nota": "con 1 versión oficial; cada versión suma 54" },
   "partes": [
-    { "parte": "arranque", "estimado": 100 },
-    { "parte": "webgl", "estimado": 300 },
-    { "parte": "shaders", "estimado": 500 },
     { "parte": "terreno", "estimado": 350 },
+    { "parte": "webgl", "estimado": 250 },
+    { "parte": "shaders", "estimado": 500 },
+    { "parte": "arranque", "estimado": 120 },
     { "parte": "vuelo", "estimado": 400 },
     { "parte": "controles", "estimado": 250 },
     { "parte": "inicio", "estimado": 150 },

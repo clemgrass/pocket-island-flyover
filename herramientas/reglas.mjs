@@ -19,11 +19,22 @@ export function revisarCodigo(codigo) {
   return errores;
 }
 
+// GLSL sin comentarios ni espacios de más. Solo queda un espacio entre dos palabras seguidas.
+export function minificarGLSL(g) {
+  return g
+    .replace(/\/\/[^\n]*/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/ ?([^\w\s.]) ?/g, '$1')
+    .trim();
+}
+
 // Une los archivos del juego en uno. Los import/export existen solo para los tests.
+// Los shaders se escriben como glsl`...` (legibles y comentados) y se minifican aquí.
 export function unirFuentes(textos) {
   return textos
     .map((t) => t.split('\n').filter((l) => !/^import\s/.test(l)).map((l) => l.replace(/^export\s+/, '')).join('\n'))
-    .join('\n');
+    .join('\n')
+    .replace(/glsl`([^`]*)`/g, (_, g) => '`' + minificarGLSL(g) + '`');
 }
 
 export const armarLink = (sitio, juego) => `${sitio}#${juego}`;
