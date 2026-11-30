@@ -24,30 +24,32 @@ let VERTICES = glsl`
   }`;
 
 // Fragmentos. g: color del pasto (sale de la semilla); k: color fijo para el avión y el viento
-// (0 = terreno); t: tiempo, para el brillo del agua. l: dirección del sol, ya normalizada.
+// (0 = terreno); t: tiempo, para el brillo del agua.
+// Casi atardecer: l es el sol, bajo (~20° sobre el horizonte) y ya normalizado; S su luz tibia;
+// A la luz fresca del cielo en las sombras. La niebla y el cielo, un claro apenas tibio.
 let FRAGMENTOS = glsl`
   precision mediump float;
   varying vec3 P, N, V;
   uniform vec3 g, k;
   uniform float t;
   void main() {
-    vec3 l = vec3(.6, .72, .36), C;
+    vec3 l = vec3(.77, .33, .55), S = vec3(1.1, .92, .72), A = vec3(.42, .45, .55), C;
     float h = P.y;
     if (k.x > 0.) {
-      // avión y viento: su color, con luz por las dos caras
-      C = k * (.5 + .5 * abs(dot(N, l)));
+      // avión, sombra y viento: su color, con luz por las dos caras
+      C = k * (A + S * abs(dot(N, l)));
     } else if (h < 0.) {
-      // agua: turquesa en la orilla, azul en lo hondo, y el sol brillando en las olas
+      // agua: turquesa en la orilla, azul en lo hondo, y el sol dorado brillando en las olas
       vec3 o = normalize(vec3(sin(P.x * 90. + t) * .06, 1, sin(P.z * 70. + t * 1.3) * .06));
-      C = mix(vec3(.1, .6, .6), vec3(0, .2, .4), min(-h * 20., 1.))
-        + pow(max(dot(reflect(-l, o), normalize(V)), 0.), 60.);
+      C = mix(vec3(.1, .5, .55), vec3(0, .15, .3), min(-h * 20., 1.))
+        + S * pow(max(dot(reflect(-l, o), normalize(V)), 0.), 40.);
     } else {
       // arena, pasto, roca en las pendientes y lo alto, nieve en las cumbres
       C = mix(vec3(.9, .8, .5), g, smoothstep(.004, .015, h));
       C = mix(C, vec3(.45, .4, .35), min(smoothstep(.8, .6, N.y) + smoothstep(.16, .24, h), 1.));
       C = mix(C, vec3(1), smoothstep(.26, .3, h));
-      C *= .35 + .75 * max(dot(N, l), 0.);
+      C *= A + S * max(dot(N, l), 0.);
     }
     // niebla: lo lejano se funde con el cielo
-    gl_FragColor = vec4(mix(C, vec3(.6, .8, 1), smoothstep(.8, 3., length(V))), 1);
+    gl_FragColor = vec4(mix(C, vec3(.95, .87, .74), smoothstep(.8, 3., length(V))), 1);
   }`;

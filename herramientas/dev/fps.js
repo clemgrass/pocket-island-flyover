@@ -15,3 +15,5 @@ const fpsContar = (t) => {
   }
 };
 requestAnimationFrame(fpsContar);
+// En el navegador automatizado de las capturas (Chromium headless) despega solo, sin el aviso.
+if (/Headless/.test(navigator.userAgent)) AVISO.onclick();

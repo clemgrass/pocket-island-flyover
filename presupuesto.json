@@ -14,6 +14,6 @@
     { "parte": "reloj", "estimado": 225 },
     { "parte": "tabla", "estimado": 525 },
     { "parte": "avion", "estimado": 540 },
-    { "parte": "arranque", "estimado": 120, "medido": 922 }
+    { "parte": "arranque", "estimado": 420, "medido": 922, "nota": "medido antes del vuelo; +300 por girar el juego 90°" }
   ]
 }

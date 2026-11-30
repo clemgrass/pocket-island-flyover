@@ -3,10 +3,17 @@
 // Va al final: es lo único que corre al cargar, y usa todo lo de antes.
 
 document.title = 'Pocket Island Flyover';
-// El canvas mide en píxeles lo mismo que la ventana: basta con fijarlo a las esquinas.
-C.style.cssText = 'position:fixed;inset:0';
-document.body.prepend(C); // al principio: el aviso del inicio queda encima
-onresize = () => gl.viewport(0, 0, (C.width = innerWidth), (C.height = innerHeight));
+// El juego siempre se ve horizontal. Si la página está en vertical en un teléfono (rotación
+// bloqueada), la CAJA mide al revés (alto × ancho) y se gira ROT grados: 90 si el teléfono
+// está de lado con la parte de arriba a la izquierda, -90 si a la derecha (lo decide el sensor).
+onresize = () => {
+  GIRADO = TACTIL && innerHeight > innerWidth;
+  let w = GIRADO ? innerHeight : innerWidth, h = GIRADO ? innerWidth : innerHeight;
+  CAJA.style.cssText = `position:fixed;inset:0;width:${w}px;height:${h}px;transform-origin:0 0;transform:${
+    !GIRADO ? '' : ROT > 0 ? `translateX(${h}px)rotate(90deg)` : `translateY(${w}px)rotate(-90deg)`
+  }`;
+  gl.viewport(0, 0, (C.width = w), (C.height = h));
+};
 onresize();
 
 // El programa: compila los dos shaders (35633 vértices, 35632 fragmentos) y los enlaza.
@@ -20,7 +27,7 @@ for (let [tipo, fuente] of [[35633, VERTICES], [35632, FRAGMENTOS]]) {
 gl.linkProgram(PROGRAMA);
 gl.useProgram(PROGRAMA);
 gl.enable(2929); // prueba de profundidad
-gl.clearColor(0.6, 0.8, 1, 1); // el cielo
+gl.clearColor(0.95, 0.87, 0.74, 1); // el cielo de casi atardecer (el mismo color que la niebla)
 
 // Dos buffers: la isla (se sube una vez) y lo que se mueve (avión y viento, cada cuadro).
 // Cada vértice son 6 números (posición y normal), 24 bytes; p y n en el shader.
@@ -57,7 +64,6 @@ let cuadro = (t) => {
   t /= 1e3;
   let dt = Math.min(t - ANTES, 0.05); // si la pestaña estuvo oculta, no saltar
   ANTES = t;
-  if (!VOLANDO) avisar();
   volar(dt * VOLANDO); // en pausa hasta el primer toque
   camara(dt);
   U('t', t);
@@ -66,7 +72,7 @@ let cuadro = (t) => {
   let avion = avionEnElMundo();
   dibujarMovil(avion, 4, 0.9, 0.2, 0.15);
   dibujarMovil(sombra(avion), 4, 0.05, 0.1, 0.1);
-  let viento = lineasDeViento(t);
+  let viento = lineasDeViento();
   if (viento.length) dibujarMovil(viento, 1, 1, 1, 1);
 };
 requestAnimationFrame(cuadro);

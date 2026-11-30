@@ -1,11 +1,14 @@
-// El avión: 6 triángulos en sus propias coordenadas (x a la derecha, y arriba, z adelante), en milésimas.
+// El avión: 8 triángulos en sus propias coordenadas (x a la derecha, y arriba, z adelante), en
+// unidades de 1/4000. Las alas suben un poco hacia las puntas (en V): desde atrás se leen como avión.
 let MODELO = [
-  -24, 0, 1, 24, 0, 1, 24, 0, -5, // ala, primera mitad
-  -24, 0, 1, 24, 0, -5, -24, 0, -5, // ala, segunda mitad
-  0, 0, 14, -3, 0, -14, 3, 0, -14, // fuselaje, plano
-  0, 0, 14, 0, 3, -14, 0, -2, -6, // fuselaje, de canto
-  0, 0, -8, 0, 8, -15, 0, 0, -15, // timón de cola
-  -9, 0, -11, 9, 0, -11, 0, 0, -15, // estabilizador
+  -24, 3, 3, 0, 0, 3, 0, 0, -6, // ala izquierda
+  -24, 3, 3, 0, 0, -6, -24, 3, -6,
+  24, 3, 3, 0, 0, 3, 0, 0, -6, // ala derecha
+  24, 3, 3, 0, 0, -6, 24, 3, -6,
+  0, 0, 16, -4, 0, -14, 4, 0, -14, // fuselaje, plano
+  0, 0, 16, 0, 5, -12, 0, -3, -6, // fuselaje, de canto
+  0, 0, -8, 0, 9, -16, 0, 0, -16, // timón de cola
+  -10, 0, -11, 10, 0, -11, 0, 0, -16, // estabilizador
 ];
 
 // Lleva el modelo al mundo: alabeo, cabeceo y rumbo (al revés que la cámara) y la posición.
@@ -14,7 +17,7 @@ let avionEnElMundo = () => {
   let m = [];
   for (let i = 0; i < MODELO.length; i += 9) {
     let [a, b, c] = [0, 3, 6].map((j) => {
-      let [x, y, z] = MODELO.slice(i + j, i + j + 3).map((v) => v / 2e3);
+      let [x, y, z] = MODELO.slice(i + j, i + j + 3).map((v) => v / 4e3); // 0,012 de ala a ala
       [x, y] = girar(x, y, -ALABEO);
       [y, z] = girar(y, z, -CABECEO);
       [x, z] = girar(x, z, -RUMBO);
@@ -32,6 +35,6 @@ let avionEnElMundo = () => {
 // Es la mejor pista para saber a qué altura vas y qué tan cerca está un cerro.
 let sombra = (m) => {
   m = [...m];
-  for (let i = 1; i < m.length; i += 6) m[i] = Math.max(altura(m[i - 1], m[i + 1], SEMILLA), 0) + 0.002;
+  for (let i = 1; i < m.length; i += 6) m[i] = Math.max(altura(m[i - 1], m[i + 1], SEMILLA), 0) + 0.0015;
   return m;
 };
