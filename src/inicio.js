@@ -5,7 +5,6 @@
 // Los estilos de texto (letra, color, sombra, centrado) los heredan todos de la CAJA.
 
 let VOLANDO = 0;
-let TACTIL = 'ontouchstart' in window;
 
 // Un elemento nuevo dentro de otro, con su estilo y su texto.
 let elemento = (padre, tipo, estilo, texto = '') => {

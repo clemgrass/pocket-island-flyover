@@ -2,18 +2,10 @@
 // La página del lector no trae nada: título y estilos los pone el juego (por CSSOM, lo único que deja la CSP).
 // Va al final: es lo único que corre al cargar, y usa todo lo de antes.
 
-// El juego siempre se ve horizontal. Si la página está en vertical en un teléfono (rotación
-// bloqueada), la CAJA mide al revés (alto × ancho) y se gira ROT grados: 90 si el teléfono
-// está de lado con la parte de arriba a la izquierda, -90 si a la derecha (lo decide el sensor).
-// Los estilos de texto van una sola vez aquí y los heredan todos los textos del juego.
-onresize = () => {
-  GIRADO = TACTIL && innerHeight > innerWidth;
-  let w = GIRADO ? innerHeight : innerWidth, h = GIRADO ? innerWidth : innerHeight;
-  CAJA.style.cssText = `font:5vmin/1.4 system-ui;color:#fff;text-align:center;white-space:pre-line;text-shadow:0 0 1vmin #0009;position:fixed;inset:0;width:${w}px;height:${h}px;transform-origin:0 0;transform:${
-    GIRADO ? (ROT > 0 ? `translateX(${h}px)rotate(90deg)` : `translateY(${w}px)rotate(-90deg)`) : ''
-  }`;
-  gl.viewport(0, 0, (C.width = w), (C.height = h));
-};
+// La caja a pantalla completa, con el estilo de texto del contador. El canvas mide lo mismo que
+// la ventana. (El giro de 90° con la rotación bloqueada se sacó para caber: la página gira sola.)
+CAJA.style.cssText = 'font:5vmin system-ui;color:#fff;text-shadow:0 0 1vmin #0009;position:fixed;inset:0';
+onresize = () => gl.viewport(0, 0, (C.width = innerWidth), (C.height = innerHeight));
 onresize();
 
 // El programa: los dos shaders (35633 vértices, 35632 fragmentos). La posición va en el

@@ -6,7 +6,7 @@ import { revisarCodigo, bitsQR } from './reglas.mjs';
 
 const JUEGO = 'document.title="Pocket Island Flyover";let a=b%c,d="#fff";'.repeat(20) + 'x';
 const datosDe = (paquete) => paquete.match(/d="([^"]+)"/)[1];
-const largoDe = (paquete) => Number(paquete.match(/slice\(0,(\d+)\)/)[1]);
+const largoDe = (paquete) => Number(paquete.match(/b\.length=(\d+)/)[1]);
 
 // Lo mismo que hace el descompresor en el navegador: cada 3 caracteres son 2 bytes.
 const decodificar = (paquete) => {

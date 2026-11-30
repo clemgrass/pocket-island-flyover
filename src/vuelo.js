@@ -5,15 +5,13 @@
 
 // Parte arriba (a la altura de la montaña) y lejos, fuera de la isla, mirando al centro:
 // desde ahí se ve la isla entera.
-let X = 0, Y = 0.62, Z = -1.3, RUMBO = 0, CABECEO = 0, ALABEO = 0, DESPEGUE = 0;
+let X = 0, Y = 0.62, Z = -1.3, RUMBO = 0, CABECEO = 0, ALABEO = 0;
 
 // Gira el punto (u, v) en un ángulo t, igual que R() del shader.
 let girar = (u, v, t) => [u * Math.cos(t) - v * Math.sin(t), u * Math.sin(t) + v * Math.cos(t)];
 
 let volar = (dt) => {
-  // Despegue suave: en los primeros 3 segundos los mandos entran de a poco.
-  DESPEGUE += dt;
-  let [giro, picada] = mandos().map((v) => v * Math.min(1, DESPEGUE / 3));
+  let [giro, picada] = mandos();
   // Lejos de la isla, el avión vuelve solo: gira suave hacia el centro. Muy alto, deja de subir.
   if (Math.hypot(X, Z) > 1.2) giro = limitar(corto(Math.atan2(-X, -Z) - RUMBO) * 2);
   if (Y > 0.9) picada = Math.max(picada, 0);
