@@ -9,9 +9,8 @@ CONTADOR.style.cssText = 'position:fixed;top:3vmin;right:4vmin;font-size:5vmin;c
 
 // Cada toque (también en pleno vuelo) pide el permiso y vuelve a fijar el centro.
 // Si en el iPhone se niega el permiso, no despega: sigue oscuro y deja reintentar con otro toque.
-// El sonido y el permiso se piden antes del await: solo valen dentro del toque.
+// El permiso se pide antes del await: solo vale dentro del toque.
 C.onclick = async () => {
-  AUDIO ||= new AudioContext();
   let permiso = DeviceOrientationEvent.requestPermission?.();
   CENTRO = 0;
   if ((await permiso) != 'denied') (VOLANDO = 1), (C.style.filter = '');

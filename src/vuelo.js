@@ -13,10 +13,12 @@ let girar = (u, v, t) => [u * Math.cos(t) - v * Math.sin(t), u * Math.sin(t) + v
 let volar = (dt) => {
   // (La vuelta automática a la isla y el techo de vuelo se sacaron para caber.)
   let [giro, picada] = mandos();
-  // El avión se inclina hacia donde gira y la inclinación hace el giro, como uno de verdad.
-  ALABEO += (giro * 0.9 - ALABEO) * Math.min(1, dt * 3);
-  CABECEO += (-picada * 0.7 - CABECEO) * Math.min(1, dt * 2);
-  RUMBO += ALABEO * dt;
+  // Sin límites (decidido por el autor): los mandos giran el avión sobre sí mismo (hasta 3 rad/s)
+  // y suben o bajan la nariz (hasta 1,5 rad/s). Manteniéndolos se hacen toneles y loops.
+  // El avión dobla según cuánto está ladeado: de espalda ya no dobla.
+  ALABEO += giro * 3 * dt;
+  CABECEO -= picada * 1.5 * dt;
+  RUMBO += Math.sin(ALABEO) * dt;
   // La velocidad sale de la inclinación: bajando, hasta 1,45 veces el crucero; subiendo, la mitad.
   let v = 0.035 * (1 - 0.7 * Math.sin(CABECEO)) * dt;
   X += Math.sin(RUMBO) * Math.cos(CABECEO) * v;
@@ -24,7 +26,7 @@ let volar = (dt) => {
   Z += Math.cos(RUMBO) * Math.cos(CABECEO) * v;
   // Sin game over: si toca el suelo o el mar, sube con la nariz arriba y sigue.
   let suelo = Math.max(altura(X, Z, SEMILLA), 0) + 0.002;
-  if (Y < suelo) (Y = suelo), (CABECEO = Math.max(CABECEO, 0.3));
+  if (Y < suelo) (Y = suelo), (CABECEO = 0.3);
 };
 
 // La cámara sigue al avión con retraso (no pegada): va detrás de él en la dirección en que vuela
@@ -40,5 +42,5 @@ let camara = (dt) => {
   CY += (Y - Math.sin(CCABECEO) * 0.025 + 0.01 - CY) * k;
   CZ += (Z - Math.cos(CRUMBO) * atras - CZ) * k;
   U('c', CX, CY, CZ, C.width / C.height);
-  U('a', CRUMBO, CCABECEO - 0.2, ALABEO * 0.5, 1.5);
+  U('a', CRUMBO, CCABECEO - 0.2, Math.sin(ALABEO) * 0.5, 1.5); // en un tonel, el horizonte vuelve
 };

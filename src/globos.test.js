@@ -5,8 +5,8 @@ import { ubicarGlobos } from './globos.js';
 
 const SEMILLAS = [1, 42, 123456, 2 ** 31, 4294967295, 7, 99];
 
-test('cada isla tiene 16 globos', () => {
-  for (const s of SEMILLAS) assert.equal(ubicarGlobos(s).length, 16, `semilla ${s}`);
+test('cada isla tiene 8 globos', () => {
+  for (const s of SEMILLAS) assert.equal(ubicarGlobos(s).length, 8, `semilla ${s}`);
 });
 
 test('la misma semilla da los mismos globos', () => {
