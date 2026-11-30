@@ -104,6 +104,21 @@
 - **v1:** la versión provisoria es oficial solo para probar el deploy. Se saca del lector cuando salga
   la v1; ningún QR la lleva.
 
+## Tarea 8, achicar y comprimir (en curso, rama `perf/achicar`)
+
+- El QR lleva el juego comprimido: deflate-raw, datos en el **modo alfanumérico** del QR (44
+  caracteres, 3 por cada 2 bytes, probado con la cámara del iPhone) y un descompresor con
+  `DecompressionStream`. La CSP lleva dos huellas por versión (paquete y juego). El techo se mide
+  en bits: cabe en un QR v40-L (23.644 bits).
+- Medido por parte (QR comprimido) para decidir con datos, no a ojo.
+- Cortes decididos por el autor: brillo del agua, niebla, tabla con link de desafío, sombra de
+  los globos (orden de `CONCEPTO.md`); los 8 globos sueltos y el borrado al azar (quedan 16:
+  camino de 8 y dos grupos de 4); **todo el texto en pantalla** (el inicio es un velo que se toca;
+  quedan solo el reloj y el contador).
+- Avance: 266 % → 212 % (alfanumérico) → 165 % (cortes del concepto) → 158 % (generador) →
+  153 % (achicar) → **145 %** (sin textos).
+- Sin la niebla, el horizonte queda como una línea dura entre el mar oscuro y el cielo.
+
 ## Próximo paso
 
 Mergear el PR de `feat/tabla` (tarea 7). Después, la tarea 8: achicar (estilo js13k) y comprimir con

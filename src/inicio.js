@@ -16,38 +16,30 @@ let elemento = (padre, tipo, estilo, texto = '') => {
   return e;
 };
 
-// Arriba: el reloj a la izquierda y el contador de globos a la derecha (lo actualiza globos());
-// al centro, el mensaje del final.
+// Arriba: el reloj a la izquierda y el contador de globos a la derecha (lo actualiza globos()).
+// No hay más texto (decidido por el autor): el reloj detenido es el tiempo del final.
 let RELOJ = elemento(CAJA, 'b', 'position:absolute;top:3vmin;left:4vmin');
 let CONTADOR = elemento(CAJA, 'b', 'position:absolute;top:3vmin;right:4vmin');
-let MENSAJE = elemento(CAJA, 'b', 'position:absolute;top:25%;width:100%;font-size:8vmin');
 
-// Cada cuadro: el reloj parte al despegar y se detiene con el último globo. Ahí aparece el
-// tiempo al centro por 6 segundos, y se sigue volando con el reloj quieto.
+// Cada cuadro: el reloj parte al despegar y se detiene con el último globo; se sigue volando.
 let INICIO, FIN;
 let mostrarReloj = (t) => {
   if (VOLANDO) INICIO ??= t;
   if (terminado(GLOBOS)) FIN ??= t;
   RELOJ.textContent = formatear(tiempo(t, INICIO, FIN));
-  MENSAJE.textContent = t - FIN < 6 ? '¡' + GLOBOS.length + ' globos en ' + RELOJ.textContent + '!' : '';
 };
 
-// El aviso: el título y, debajo, las indicaciones (las cambian el desafío y el aviso del sensor).
-let AVISO = elemento(CAJA, 'p', 'position:absolute;inset:0;margin:0;padding:0 10vmin;display:grid;place-content:center;background:#0006');
-elemento(AVISO, 'b', 'font-size:8vmin', 'Pocket Island Flyover');
-let INDICACION = elemento(AVISO, 'span', '', TACTIL ? 'Teléfono de lado, como te acomode, y toca' : 'Clic para despegar · WASD');
+// El inicio: un velo oscuro, sin texto, que se toca para despegar.
+let AVISO = elemento(CAJA, 'p', 'position:absolute;inset:0;margin:0;background:#0006');
 
 // Cada toque (también en pleno vuelo) pide el permiso y vuelve a fijar el centro.
-// Si en el iPhone se niega el permiso, no despega: lo dice y deja reintentar con otro toque.
+// Si en el iPhone se niega el permiso, no despega: el velo vuelve y deja reintentar con otro toque.
 // El sonido y el permiso se piden antes del await: solo valen dentro del toque.
 AVISO.onclick = C.onclick = async () => {
   AUDIO ||= new AudioContext();
   let permiso = DeviceOrientationEvent.requestPermission?.();
   CENTRO = 0;
-  if ((await permiso) == 'denied') {
-    INDICACION.textContent = 'Permite el movimiento y toca otra vez';
-    return CAJA.append(AVISO);
-  }
+  if ((await permiso) == 'denied') return CAJA.append(AVISO);
   VOLANDO = 1;
   AVISO.remove();
 };

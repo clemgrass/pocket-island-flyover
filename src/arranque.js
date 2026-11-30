@@ -2,7 +2,6 @@
 // La página del lector no trae nada: título y estilos los pone el juego (por CSSOM, lo único que deja la CSP).
 // Va al final: es lo único que corre al cargar, y usa todo lo de antes.
 
-document.title = 'Pocket Island Flyover';
 // El juego siempre se ve horizontal. Si la página está en vertical en un teléfono (rotación
 // bloqueada), la CAJA mide al revés (alto × ancho) y se gira ROT grados: 90 si el teléfono
 // está de lado con la parte de arriba a la izquierda, -90 si a la derecha (lo decide el sensor).
