@@ -8,10 +8,10 @@
     { "parte": "shaders", "estimado": 500, "medido": 863 },
     { "parte": "controles", "estimado": 330 },
     { "parte": "vuelo", "estimado": 870 },
-    { "parte": "inicio", "estimado": 375 },
+    { "parte": "inicio", "estimado": 585 },
     { "parte": "globos", "estimado": 840 },
     { "parte": "pop", "estimado": 225 },
-    { "parte": "reloj", "estimado": 225 },
+    { "parte": "reloj", "estimado": 300 },
     { "parte": "tabla", "estimado": 525 },
     { "parte": "avion", "estimado": 540 },
     { "parte": "arranque", "estimado": 420, "medido": 922, "nota": "medido antes del vuelo; +300 por girar el juego 90°" }

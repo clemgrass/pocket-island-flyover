@@ -10,8 +10,12 @@ let X = 0, Y = 0.62, Z = -1.3, RUMBO = 0, CABECEO = 0, ALABEO = 0, V = CRUCERO, 
 // Gira el punto (u, v) en un ángulo t, igual que R() del shader.
 let girar = (u, v, t) => [u * Math.cos(t) - v * Math.sin(t), u * Math.sin(t) + v * Math.cos(t)];
 
+let DESPEGUE = 0; // segundos de vuelo
 let volar = (dt) => {
-  let [giro, picada] = mandos();
+  // Despegue suave: en los primeros 3 segundos los mandos entran de a poco, para que el avión
+  // vuele recto y tranquilo mientras se siente cómo responde.
+  DESPEGUE += dt;
+  let [giro, picada] = mandos().map((v) => v * Math.min(1, DESPEGUE / 3));
   // Lejos de la isla, el avión vuelve solo: gira suave hacia el centro.
   if (Math.hypot(X, Z) > 1.2) {
     let d = Math.atan2(-X, -Z) - RUMBO;
