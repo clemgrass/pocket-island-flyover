@@ -6,10 +6,27 @@
 let VOLANDO = 0;
 let TACTIL = 'ontouchstart' in window;
 
-// El contador de globos reventados, chico, arriba a la derecha (lo actualiza globos()).
-let CONTADOR = document.createElement('b');
-CONTADOR.style.cssText = 'position:absolute;top:3vmin;right:4vmin;font:5vmin system-ui;color:white;text-shadow:0 0 1vmin rgba(0,0,0,.6)';
-CAJA.append(CONTADOR);
+// Los textos sobre el juego: el contador de globos (arriba a la derecha, lo actualiza globos()),
+// el reloj (arriba a la izquierda) y el mensaje del final (al centro).
+let texto = (estilo) => {
+  let e = document.createElement('b');
+  e.style.cssText = 'position:absolute;color:white;text-shadow:0 0 1vmin rgba(0,0,0,.6);font:5vmin system-ui;' + estilo;
+  CAJA.append(e);
+  return e;
+};
+let CONTADOR = texto('top:3vmin;right:4vmin');
+let RELOJ = texto('top:3vmin;left:4vmin');
+let MENSAJE = texto('top:25%;width:100%;text-align:center;font-size:9vmin');
+
+// Cada cuadro: el reloj parte al despegar y se detiene con el último globo. El mensaje del
+// final queda 6 segundos; después se sigue volando con el tiempo quieto.
+let INICIO, FIN;
+let mostrarReloj = (t) => {
+  if (VOLANDO) INICIO ??= t;
+  if (terminado(GLOBOS)) FIN ??= t;
+  RELOJ.textContent = formatear(tiempo(t, INICIO, FIN));
+  MENSAJE.textContent = FIN && t - FIN < 6 ? '¡' + GLOBOS.length + ' globos en ' + RELOJ.textContent + '!' : '';
+};
 
 let AVISO = document.createElement('p');
 AVISO.style.cssText = 'position:absolute;inset:0;margin:0;padding:5vmin;display:grid;place-items:center;text-align:center;font:6vmin system-ui;color:white;background:rgba(0,0,0,.35)';
@@ -19,10 +36,16 @@ AVISO.textContent = TACTIL
 CAJA.append(AVISO);
 
 // Cada toque (también en pleno vuelo) pide el permiso y vuelve a fijar el centro.
-AVISO.onclick = C.onclick = () => {
-  DeviceOrientationEvent.requestPermission?.();
-  AUDIO ||= new AudioContext(); // el sonido también necesita este toque
+// Si en el iPhone se niega el permiso, no despega: lo dice y deja reintentar con otro toque.
+// El sonido y el permiso se piden antes del await: solo valen dentro del toque.
+AVISO.onclick = C.onclick = async () => {
+  AUDIO ||= new AudioContext();
+  let permiso = DeviceOrientationEvent.requestPermission?.();
   CENTRO = 0;
+  if ((await permiso) == 'denied') {
+    AVISO.textContent = 'Para volar hay que permitir el movimiento del teléfono. Toca para reintentar';
+    return CAJA.append(AVISO);
+  }
   VOLANDO = 1;
   AVISO.remove();
 };

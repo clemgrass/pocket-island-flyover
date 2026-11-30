@@ -74,6 +74,7 @@ let cuadro = (t) => {
   dibujarMovil(avion, 4, 0.9, 0.2, 0.15);
   dibujarMovil(sombra(avion), 4, 0.05, 0.1, 0.1);
   globos(t);
+  mostrarReloj(t);
   let viento = lineasDeViento();
   if (viento.length) dibujarMovil(viento, 1, 1, 1, 1);
 };

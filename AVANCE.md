@@ -7,9 +7,9 @@
 - [x] **1. El lector.** Huella vía CSP, sin red, probado en Safari del iPhone. Publicado en `https://pif.clemgrass.workers.dev/` (PR #2).
 - [x] **2. La isla.** Terreno por semilla, montaña altísima y dibujo en WebGL1, 60 fps en el iPhone (PR #4).
 - [x] **3. El vuelo.** Física, picada, cámara, WASD e inclinación, probado en el iPhone (PR #5).
-- [ ] **4. El inicio.** Ya hecho en la tarea 3: horizontal (girado 90° con la rotación bloqueada), permiso y centro al tocar. Falta: despegue suave y qué pasa si se niega el sensor.
-- [x] **5. Los globos.** 16 por isla en caminos que bajan, choque generoso, pop, sombra y contador (rama `feat/globos`).
-- [ ] **6. El reloj.** Parte al despegar, se detiene con el último globo, se sigue volando.
+- [x] **4. El inicio.** Horizontal (girado 90° con la rotación bloqueada), permiso y centro al tocar (tarea 3); despegue suave y sensor negado (tarea 6).
+- [x] **5. Los globos.** 16 por isla en caminos que bajan, choque generoso, pop, sombra y contador (PR #6).
+- [x] **6. El reloj.** Parte al despegar, se detiene con el último globo, se sigue volando; y la velocidad de la picada se conserva (rama `feat/reloj`).
 - [ ] **7. La tabla y el desafío.** Tres letras, link con semilla y tabla, compartir.
 - [ ] **8. Achicar y comprimir** (ya no "solo si hace falta": hace falta).
 - [ ] **9. README** en español y en inglés: las dos cifras, el lector completo y el homenaje.
@@ -20,8 +20,8 @@
 
 | | Bytes | Nota |
 |---|---|---|
-| QR | 8.406 / 2.953 | Isla, vuelo y globos, sin achicar ni comprimir (se hace en la tarea 8) |
-| Juego | 8.371 | |
+| QR | 8.996 / 2.953 | Isla, vuelo, globos y reloj, sin achicar ni comprimir (se hace en la tarea 8) |
+| Juego | 8.961 | |
 | Lector | 339 | 1 versión oficial (la provisoria); estimado 340 |
 
 ## Hecho
@@ -57,6 +57,13 @@
     con altura promedio de media montaña; después la semilla borra 8 al azar y quedan 16;
   - esferas sin hilo, de radio 0,009, que revientan a 0,017; pop sintetizado; sombra; contador;
   - en picada el avión responde y gira más (la curva queda ~40 % más abierta, no 3 veces).
+- **Reloj** (rama `feat/reloj`):
+  - `reloj.js` (tests): `m:ss.cc` sin redondear; corre desde el despegue hasta el último globo;
+  - al terminar, "¡16 globos en …!" por 6 s y se sigue volando con el tiempo quieto (probado en
+    tiempo real con Chromium por su protocolo de depuración);
+  - despegue suave (los mandos entran en 3 s) y aviso si se niega el sensor;
+  - la velocidad se conserva: cruzar en olas toma ~15 s contra ~32 s en recta (simulado);
+  - dev: tecla P revienta todos los globos.
 
 ## Decisiones
 
@@ -78,7 +85,8 @@
 ## Para tareas futuras
 
 - **El autor tiene cambios pendientes** sobre el vuelo o el aspecto: preguntarle antes de cerrar el juego.
-- **Tarea 4:** despegue suave (los primeros segundos vuela recto); si se niega el sensor, decirlo y dejar reintentar.
+- **Sensor negado en iOS:** sin probar en el iPhone; si iOS ya guardó el "no", puede que no vuelva
+  a preguntar hasta reabrir Safari.
 - **Tarea 7:** si el link de desafío se abre en una pestaña donde ya está el juego, Safari solo cambia
   el `#` y no recarga (pasó en la prueba del lector). El juego tiene que escuchar `hashchange`.
 - **Tarea 8:** cuidar que achicar no cambie la sensación de vuelo; probar en el iPhone después.
@@ -87,5 +95,5 @@
 
 ## Próximo paso
 
-Mergear el PR de `feat/globos` (tarea 5). Después, la tarea 6 (el reloj), junto con lo que falta del
-inicio (despegue suave y sensor negado).
+Mergear el PR de `feat/reloj` (tarea 6). Después, la tarea 7: la tabla de récords con tres letras,
+el link de desafío con la semilla y la tabla, y compartir.
