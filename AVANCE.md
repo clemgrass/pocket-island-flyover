@@ -44,6 +44,11 @@
 - **Huella vía CSP:** `script-src` con el hash de cada versión oficial; el lector no calcula nada.
 - **Cloudflare Workers** con static assets, no Pages (lo que recomienda la documentación).
 - **Favicon:** el navegador lo pide solo y recibe 404; no se gastan bytes del lector en evitarlo.
+- **Estimados ×1,5** antes de anotarlos (los de la isla salieron 2 a 3 veces bajo lo medido).
+- **Compresión con `DecompressionStream`** desde un descompresor mínimo en el QR (el lector no descomprime).
+  Medido sobre la isla: 2.703 B → 1.468 en deflate → ~1.807 en caracteres seguros para el link.
+- **El build puede pasar el techo mientras se desarrolla;** al final se achica (estilo js13k) y se comprime.
+- **La montaña se queda** (138 B): cada isla tiene una cumbre nevada sobre 0,5, tierra adentro.
 
 ## Para tareas futuras
 
@@ -56,5 +61,5 @@
 
 ## Próximo paso
 
-Tarea 2, la isla, en la rama `feat/isla`: mostrar el peso estimado de cada parte (arranque, webgl,
-shaders, terreno) y, con TDD, la semilla y el terreno.
+Tarea 2, la isla (rama `feat/isla`): hecha y medida, 2.703 B (QR 2.738 / 2.953). Falta que el autor
+la vea en el iPhone (fps y nitidez) y aprobar el PR. Después, la tarea 3: el vuelo.
