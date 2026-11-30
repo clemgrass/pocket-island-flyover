@@ -16,23 +16,24 @@ let texto = (estilo) => {
 };
 let CONTADOR = texto('top:3vmin;right:4vmin');
 let RELOJ = texto('top:3vmin;left:4vmin');
-let MENSAJE = texto('top:25%;width:100%;text-align:center;font-size:9vmin');
 
-// Cada cuadro: el reloj parte al despegar y se detiene con el último globo. El mensaje del
-// final queda 6 segundos; después se sigue volando con el tiempo quieto.
+// Cada cuadro: el reloj parte al despegar y se detiene con el último globo; ahí aparece la
+// tarjeta del final (pedirNombre, en tabla.js). Después se sigue volando con el tiempo quieto.
 let INICIO, FIN;
 let mostrarReloj = (t) => {
   if (VOLANDO) INICIO ??= t;
-  if (terminado(GLOBOS)) FIN ??= t;
+  if (terminado(GLOBOS) && !FIN) pedirNombre(Math.floor(((FIN = t) - INICIO) * 100 + 1e-6));
   RELOJ.textContent = formatear(tiempo(t, INICIO, FIN));
-  MENSAJE.textContent = FIN && t - FIN < 6 ? '¡' + GLOBOS.length + ' globos en ' + RELOJ.textContent + '!' : '';
 };
 
 let AVISO = document.createElement('p');
-AVISO.style.cssText = 'position:absolute;inset:0;margin:0;padding:5vmin;display:grid;place-items:center;text-align:center;font:6vmin system-ui;color:white;background:rgba(0,0,0,.35)';
-AVISO.textContent = TACTIL
-  ? 'Pon el teléfono de lado, sostenlo como te acomode y toca la pantalla'
-  : 'Haz clic para despegar. A y D giran, W pica, S sube';
+AVISO.style.cssText = 'position:absolute;inset:0;margin:0;padding:5vmin 10vmin;display:grid;place-content:center;text-align:center;font:5vmin/1.4 system-ui;color:white;background:rgba(0,0,0,.4);white-space:pre-line';
+// El título y, debajo, las indicaciones (las cambian el desafío y el aviso del sensor).
+let TITULO = document.createElement('b'), INDICACION = document.createElement('span');
+TITULO.textContent = 'Pocket Island Flyover';
+TITULO.style.font = 'bold 8vmin system-ui';
+INDICACION.textContent = TACTIL ? 'Pon el teléfono de lado, sostenlo como te acomode y toca la pantalla' : 'Haz clic para despegar\nA y D giran, W pica, S sube';
+AVISO.append(TITULO, INDICACION);
 CAJA.append(AVISO);
 
 // Cada toque (también en pleno vuelo) pide el permiso y vuelve a fijar el centro.
@@ -43,7 +44,7 @@ AVISO.onclick = C.onclick = async () => {
   let permiso = DeviceOrientationEvent.requestPermission?.();
   CENTRO = 0;
   if ((await permiso) == 'denied') {
-    AVISO.textContent = 'Para volar hay que permitir el movimiento del teléfono. Toca para reintentar';
+    INDICACION.textContent = 'Para volar hay que permitir el movimiento del teléfono. Toca para reintentar';
     return CAJA.append(AVISO);
   }
   VOLANDO = 1;

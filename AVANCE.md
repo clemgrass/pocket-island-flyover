@@ -9,8 +9,8 @@
 - [x] **3. El vuelo.** Física, picada, cámara, WASD e inclinación, probado en el iPhone (PR #5).
 - [x] **4. El inicio.** Horizontal (girado 90° con la rotación bloqueada), permiso y centro al tocar (tarea 3); despegue suave y sensor negado (tarea 6).
 - [x] **5. Los globos.** 16 por isla en caminos que bajan, choque generoso, pop, sombra y contador (PR #6).
-- [x] **6. El reloj.** Parte al despegar, se detiene con el último globo, se sigue volando; y la velocidad de la picada se conserva (rama `feat/reloj`).
-- [ ] **7. La tabla y el desafío.** Tres letras, link con semilla y tabla, compartir.
+- [x] **6. El reloj.** Parte al despegar, se detiene con el último globo, se sigue volando; y la velocidad de la picada se conserva (PR #7).
+- [x] **7. La tabla y el desafío.** Tres letras, link con semilla y tabla, compartir; control más estable (rama `feat/tabla`).
 - [ ] **8. Achicar y comprimir** (ya no "solo si hace falta": hace falta).
 - [ ] **9. README** en español y en inglés: las dos cifras, el lector completo y el homenaje.
 - [ ] **10. itch.io.** El juego en el PC y el link al sitio en el celular.
@@ -20,8 +20,8 @@
 
 | | Bytes | Nota |
 |---|---|---|
-| QR | 8.996 / 2.953 | Isla, vuelo, globos y reloj, sin achicar ni comprimir (se hace en la tarea 8) |
-| Juego | 8.961 | |
+| QR | 12.149 / 2.953 | Juego completo, sin achicar ni comprimir (se hace en la tarea 8) |
+| Juego | 12.114 | La tabla y su interfaz pesaron ~3.100 (estimado 700): es lo que más hay que achicar |
 | Lector | 339 | 1 versión oficial (la provisoria); estimado 340 |
 
 ## Hecho
@@ -64,6 +64,17 @@
   - despegue suave (los mandos entran en 3 s) y aviso si se niega el sensor;
   - la velocidad se conserva: cruzar en olas toma ~15 s contra ~32 s en recta (simulado);
   - dev: tecla P revienta todos los globos.
+- **Tabla y desafío** (rama `feat/tabla`):
+  - `tabla.js` (tests): semilla y hasta 5 récords en base64 para URL (6 caracteres cada uno),
+    anotar ordenado (5 mejores, empate para el primero), links dañados se ignoran;
+  - al ganar, el juego se pausa y aparece una tarjeta al centro: el tiempo, tres letras con ▲ ▼
+    (en el PC: A y D eligen, W y S cambian, Enter aprieta), y después la tabla y Compartir
+    (menú del teléfono, o copia el link);
+  - el desafío vuela la misma isla y el inicio muestra el tiempo a ganar; si cambia el #, recarga;
+  - control más estable en el teléfono: sensor suavizado, zona muerta del 10 %, curva cuadrática,
+    giro máximo a 35° y picada a 29°;
+  - dev: P y el link `?uno` dejan un solo globo; pruebas en tiempo real con Chromium por su
+    protocolo de depuración (scripts en el scratchpad).
 
 ## Decisiones
 
@@ -87,13 +98,14 @@
 - **El autor tiene cambios pendientes** sobre el vuelo o el aspecto: preguntarle antes de cerrar el juego.
 - **Sensor negado en iOS:** sin probar en el iPhone; si iOS ya guardó el "no", puede que no vuelva
   a preguntar hasta reabrir Safari.
-- **Tarea 7:** si el link de desafío se abre en una pestaña donde ya está el juego, Safari solo cambia
-  el `#` y no recarga (pasó en la prueba del lector). El juego tiene que escuchar `hashchange`.
+- **Pruebas con navegador:** los perfiles de Chromium van en el scratchpad y se borran al terminar
+  (unos `mktemp -d` en `/tmp` contribuyeron a llenar la cuota de `/tmp` del autor).
 - **Tarea 8:** cuidar que achicar no cambie la sensación de vuelo; probar en el iPhone después.
 - **v1:** la versión provisoria es oficial solo para probar el deploy. Se saca del lector cuando salga
   la v1; ningún QR la lleva.
 
 ## Próximo paso
 
-Mergear el PR de `feat/reloj` (tarea 6). Después, la tarea 7: la tabla de récords con tres letras,
-el link de desafío con la semilla y la tabla, y compartir.
+Mergear el PR de `feat/tabla` (tarea 7). Después, la tarea 8: achicar (estilo js13k) y comprimir con
+`DecompressionStream` hasta que el QR quepa en 2.953 B, sin cambiar cómo se siente (probar en el iPhone).
+Antes, preguntar al autor por los cambios pendientes que mencionó en la tarea 3.
