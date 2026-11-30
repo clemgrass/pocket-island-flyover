@@ -66,6 +66,6 @@ let globos = (t) => {
     }
     let m = ESFERA.flatMap((p) => [x + p[0] * 0.009, y + p[1] * 0.009, z + p[2] * 0.009, ...p]);
     // un color distinto por globo, repartido en el círculo de colores
-    dibujarMovil(m, 4, ...[0, 2, 4].map((c) => 0.55 + 0.45 * Math.cos(i * 2.4 + c)));
+    dibujar(m, 4, ...[0, 2, 4].map((c) => 0.55 + 0.45 * Math.cos(i * 2.4 + c)));
   });
 };

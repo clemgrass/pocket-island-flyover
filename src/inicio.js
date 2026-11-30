@@ -35,7 +35,7 @@ let mostrarReloj = (t) => {
 // El aviso: el título y, debajo, las indicaciones (las cambian el desafío y el aviso del sensor).
 let AVISO = elemento(CAJA, 'p', 'position:absolute;inset:0;margin:0;padding:0 10vmin;display:grid;place-content:center;background:#0006');
 elemento(AVISO, 'b', 'font-size:8vmin', 'Pocket Island Flyover');
-let INDICACION = elemento(AVISO, 'span', '', TACTIL ? 'Pon el teléfono de lado, sostenlo como te acomode y toca la pantalla' : 'Haz clic para despegar\nA y D giran, W pica, S sube');
+let INDICACION = elemento(AVISO, 'span', '', TACTIL ? 'Teléfono de lado, como te acomode, y toca' : 'Clic para despegar · WASD');
 
 // Cada toque (también en pleno vuelo) pide el permiso y vuelve a fijar el centro.
 // Si en el iPhone se niega el permiso, no despega: lo dice y deja reintentar con otro toque.
@@ -45,7 +45,7 @@ AVISO.onclick = C.onclick = async () => {
   let permiso = DeviceOrientationEvent.requestPermission?.();
   CENTRO = 0;
   if ((await permiso) == 'denied') {
-    INDICACION.textContent = 'Para volar hay que permitir el movimiento del teléfono. Toca para reintentar';
+    INDICACION.textContent = 'Permite el movimiento y toca otra vez';
     return CAJA.append(AVISO);
   }
   VOLANDO = 1;
