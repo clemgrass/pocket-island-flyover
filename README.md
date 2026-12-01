@@ -42,7 +42,7 @@ Toma lo que viene después del `#` del link y lo ejecuta. Nada más.
 
 **Pruebas de que no hay trampa:**
 - **El servidor nunca ve el juego:** lo que va después del `#` no se envía al pedir la página.
-- **Una sola petición:** la del lector. Después no hay ninguna conexión más (se ve en la pestaña de red de las herramientas de desarrollo).
+- **Una sola petición:** la del lector (más el favicon que el navegador pide solo, que da 404). Después no hay ninguna conexión más (se ve en la pestaña de red de las herramientas de desarrollo).
 - **El navegador lo garantiza:** la política de seguridad (CSP) del lector prohíbe cualquier conexión (`default-src 'none'`) y solo deja correr código cuya huella SHA-256 esté en la lista. Así el dominio solo ejecuta las versiones oficiales: un link alterado no corre.
 - **Cualquiera puede leer el QR** con una app que muestre el texto y ver el juego entero en el link.
 
