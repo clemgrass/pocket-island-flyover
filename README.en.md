@@ -42,7 +42,7 @@ It takes whatever comes after the link's `#` and runs it. Nothing else.
 
 **Proof there's no trick:**
 - **The server never sees the game:** what comes after the `#` is not sent when the page is requested.
-- **A single request:** the reader's. After that there are no more connections (check the network tab of the developer tools).
+- **A single request:** the reader's (plus the favicon the browser asks for on its own, which gets a 404). After that there are no more connections (check the network tab of the developer tools).
 - **The browser guarantees it:** the reader's security policy (CSP) forbids any connection (`default-src 'none'`) and only runs code whose SHA-256 fingerprint is on the list. So the domain only runs official versions: a tampered link doesn't run.
 - **Anyone can read the QR** with an app that shows its text and see the whole game in the link.
 

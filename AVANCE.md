@@ -8,12 +8,12 @@
 - [x] **2. La isla.** Terreno por semilla, montaña altísima y dibujo en WebGL1, 60 fps en el iPhone (PR #4).
 - [x] **3. El vuelo.** Física, picada, cámara, WASD e inclinación, probado en el iPhone (PR #5).
 - [x] **4. El inicio.** Horizontal (girado 90° con la rotación bloqueada), permiso y centro al tocar (tarea 3); despegue suave y sensor negado (tarea 6).
-- [x] **5. Los globos.** 16 por isla en caminos que bajan, choque generoso, pop, sombra y contador (PR #6).
-- [x] **6. El reloj.** Parte al despegar, se detiene con el último globo, se sigue volando; y la velocidad de la picada se conserva (PR #7).
-- [x] **7. La tabla y el desafío.** Tres letras, link con semilla y tabla, compartir; control más estable (rama `feat/tabla`).
+- [x] **5. Los globos.** 16 por isla en caminos que bajan, choque generoso, pop, sombra y contador (PR #6). *En la tarea 8 quedaron 8 globos al azar, sin pop ni sombra.*
+- [x] **6. El reloj.** Parte al despegar, se detiene con el último globo, se sigue volando; y la velocidad de la picada se conserva (PR #7). *Cortado en la tarea 8.*
+- [x] **7. La tabla y el desafío.** Tres letras, link con semilla y tabla, compartir; control más estable (rama `feat/tabla`). *Cortado en la tarea 8.*
 - [x] **8. Achicar y comprimir.** Cabe en un QR v40-L (96 %), escaneado con el iPhone (PR #9).
 - [x] **9. README** en español y en inglés: el QR, el enlace para jugar en el PC, GIF, las dos cifras, el lector completo, el homenaje, créditos y licencia MIT.
-- [ ] **10. itch.io y v1.0.0** (decidido por el autor): página **sin embeber el juego** (lo cool es escanear), con el QR arriba y un enlace para jugar en el PC con WASD, sin descargas. Release v1.0.0 en GitHub con `qr.png` y el link. Se cierra al publicar.
+- [x] **10. itch.io y v1.0.0** (decidido por el autor): página **sin embeber el juego** (lo cool es escanear), con el QR arriba y un enlace para jugar en el PC con WASD, sin descargas: https://cgrassdev.itch.io/pocket-island-flyover (publicada el 2026-12-01). Release v1.0.0 en GitHub con `qr.png` y el link (PR #10 y #11).
 - [ ] **11. Prueba a mano** del QR impreso a 5 cm (idealmente con un Android prestado).
 
 ## Cifras
@@ -95,7 +95,7 @@
 
 ## Para tareas futuras
 
-- **El autor tiene cambios pendientes** sobre el vuelo o el aspecto: preguntarle antes de cerrar el juego.
+- **Cambios del autor para después de la v1:** tenía pendientes algunos sobre el vuelo o el aspecto; preguntarle antes de una v1.1.
 - **Sensor negado en iOS:** sin probar en el iPhone; si iOS ya guardó el "no", puede que no vuelva
   a preguntar hasta reabrir Safari.
 - **Pruebas con navegador:** los perfiles de Chromium van en el scratchpad y se borran al terminar
@@ -104,7 +104,7 @@
 - **v1:** la versión provisoria es oficial solo para probar el deploy. Se saca del lector cuando salga
   la v1; ningún QR la lleva.
 
-## Tarea 8, achicar y comprimir (en curso, rama `perf/achicar`)
+## Tarea 8, achicar y comprimir (cerrada, PR #9)
 
 - El QR lleva el juego comprimido: deflate-raw, datos en el **modo alfanumérico** del QR (44
   caracteres, 3 por cada 2 bytes, probado con la cámara del iPhone) y un descompresor con
@@ -135,11 +135,10 @@
 
 ## Próximo paso
 
-**Tarea 10:** con el merge de la rama `docs/readme`, crear la Release v1.0.0 (`qr.png` y el link)
-y publicar la página de itch (https://cgrassdev.itch.io/pocket-island-flyover). El autor dejó
-para después de la v1 los cambios de vuelo y aspecto que tenía pendientes. Si el juego cambia,
-actualizar las cifras, el lector (`npm run construir -- --oficial`), `qr.png` y el enlace del PC
-de los README (es el link del QR con el paquete escapado como `%XX`).
+**La v1.0.0 está publicada** en GitHub (Release) e itch.io. Lo que sigue es la tarea 11: prueba a
+mano del QR impreso a 5 cm (idealmente también con un Android). La tarea 7 (link de desafío) ya no
+aplica: se cortó.
 
-Después, la tarea 11: prueba a mano del QR impreso a 5 cm (idealmente también con un Android).
-La tarea 7 (link de desafío) ya no aplica: se cortó.
+Si el juego cambia (por ejemplo, los cambios de vuelo y aspecto que el autor dejó para después de
+la v1), actualizar las cifras, el lector (`npm run construir -- --oficial`), `qr.png`, el enlace
+del PC de los README (es el link del QR con el paquete escapado como `%XX`) y la página de itch.
