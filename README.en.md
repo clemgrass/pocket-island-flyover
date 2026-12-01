@@ -12,22 +12,23 @@ The desktop link is the QR's own link. The site alone, with nothing after the `#
 
 ## How to play
 
-- **Phone:** turn it sideways, hold it however feels comfortable and tap the screen. That position becomes the center. Tilt it like a steering wheel to turn, and forward or back to dive or climb.
+- **Phone:** hold it however feels comfortable and tap the screen. That position becomes the center. Tilt it like a steering wheel to turn, and forward or back to dive or climb.
 - **PC:** click to take off; A and D turn, W lowers the nose, S raises it.
 - Fly around the island at your own pace and pop the 8 balloons. Tilt hard and the plane does barrel rolls and loops; let go and it levels itself.
 
-<p align="center"><img src="docs/media/despegue.gif" alt="The plane flies over the island at sunset, with its snowy mountain" width="800"></p>
+<p align="center"><img src="docs/media/globo.gif" alt="The plane flies up to a balloon over the coast and pops it: the counter goes to 1/8" width="800"></p>
 <p align="center">
-  <img src="docs/media/globo.gif" alt="The plane climbs the mountainside and pops a balloon" width="49%">
-  <img src="docs/media/loop.gif" alt="The plane loops and dives back toward the coast" width="49%">
+  <img src="docs/media/tonel.gif" alt="The plane does a barrel roll over the sea, with the island behind, and levels itself" width="49%">
+  <img src="docs/media/loop.gif" alt="The plane loops: upside down with the sea above, then down toward the island" width="49%">
 </p>
 
-## The two numbers
+## How much it weighs
 
 | | |
 |---|---|
-| **The QR** | 22,617 of 23,644 bits: **96% of a version 40 QR code** (the largest there is), with low error correction. A 3,941-character link. |
-| **The reader** | **393 bytes**: the site's only page. |
+| **The game, while you play** | **4,526 bytes** of JavaScript and WebGL, once decompressed in the browser. |
+| **The game, in the QR** | **2,371 bytes** compressed, traveling with their decompressor in a 3,941-character link: **96% of a version 40 QR code**, the largest there is. |
+| **The reader** | **393 bytes**: the site's only page. It brings nothing of the game; it just runs what comes in the link. |
 
 ## Everything else is in this QR
 
@@ -70,7 +71,7 @@ Requires Node, `qrencode` and `zbarimg`. The game code is in `src/`, the build i
 
 ## Status
 
-**v1.0.0.** The QR was tested with the iPhone camera from a monitor, and the desktop link in Chromium and Firefox. Still untested: the printed QR and Android. This version's QR and link are in [Releases](https://github.com/clemgrass/pocket-island-flyover/releases).
+**v1.0.0.** This version's QR and link are in [Releases](https://github.com/clemgrass/pocket-island-flyover/releases).
 
 ## Credits and license
 

@@ -12,22 +12,23 @@ El enlace del PC es el mismo link del QR. El sitio solo, sin nada después del `
 
 ## Cómo se juega
 
-- **Teléfono:** ponlo de lado, sostenlo como te acomode y toca la pantalla. Esa posición es el centro. Inclínalo como un volante para girar y hacia adelante o atrás para bajar o subir.
+- **Teléfono:** sostenlo como te acomode y toca la pantalla. Esa posición es el centro. Inclínalo como un volante para girar y hacia adelante o atrás para bajar o subir.
 - **PC:** clic para despegar; A y D giran, W baja la nariz, S la sube.
 - Vuela tranquilo por la isla y revienta los 8 globos. Inclinando fuerte, el avión hace toneles y loops; al soltar, se endereza solo.
 
-<p align="center"><img src="docs/media/despegue.gif" alt="El avión vuela sobre la isla al atardecer, con su montaña nevada" width="800"></p>
+<p align="center"><img src="docs/media/globo.gif" alt="El avión se acerca a un globo sobre la costa y lo revienta: el contador pasa a 1/8" width="800"></p>
 <p align="center">
-  <img src="docs/media/globo.gif" alt="El avión sube por la ladera de la montaña y revienta un globo" width="49%">
-  <img src="docs/media/loop.gif" alt="El avión hace un loop y vuelve a bajar hacia la costa" width="49%">
+  <img src="docs/media/tonel.gif" alt="El avión da un tonel sobre el mar, con la isla al fondo, y se endereza solo" width="49%">
+  <img src="docs/media/loop.gif" alt="El avión hace un loop: pasa de espaldas con el mar arriba y baja hacia la isla" width="49%">
 </p>
 
-## Las dos cifras
+## Cuánto pesa
 
 | | |
 |---|---|
-| **El QR** | 22.617 de 23.644 bits: **el 96 % de un QR versión 40** (el más grande que existe), con corrección de errores baja. Link de 3.941 caracteres. |
-| **El lector** | **393 bytes**: la única página del sitio. |
+| **El juego, al jugarlo** | **4.526 bytes** de JavaScript y WebGL, una vez descomprimido en el navegador. |
+| **El juego, en el QR** | **2.371 bytes** comprimidos, que viajan con su descompresor en un link de 3.941 caracteres: **el 96 % de un QR versión 40**, el más grande que existe. |
+| **El lector** | **393 bytes**: la única página del sitio. No trae nada del juego; solo ejecuta lo que viene en el link. |
 
 ## Todo lo demás está en este QR
 
@@ -70,7 +71,7 @@ Necesita Node, `qrencode` y `zbarimg`. El código del juego está en `src/`, el 
 
 ## Estado
 
-**v1.0.0.** El QR se probó con la cámara del iPhone desde un monitor, y el enlace del PC en Chromium y Firefox. Falta probar el QR impreso y con Android. El QR y el link de esta versión están en [Releases](https://github.com/clemgrass/pocket-island-flyover/releases).
+**v1.0.0.** El QR y el link de esta versión están en [Releases](https://github.com/clemgrass/pocket-island-flyover/releases).
 
 ## Créditos y licencia
 
